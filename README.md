@@ -1,22 +1,27 @@
-# Cleanroom Twin v2
+# Cleanroom Twin v2.1
 
-Allowlist airlock for untrusted documents, built for **Fly.io Hack-mas**. It runs across two real Fly.io Sprites and adds a semantic review step through OpenRouter.
+Allowlist airlock for untrusted documents, built for **Fly.io Hack-mas**. It runs across two real Fly.io Sprites with a two-tier semantic review engine (OpenRouter cloud + on-Sprite local neural fallback) so the airlock never locks up on free-tier 429 rate limits.
 
 Live dashboard: https://cleanroom-home-caqgq.sprites.app
 
-## What changed from v1
+## What changed in v2.1
+
+- **Two-tier semantic engine (zero 429 lockups).** Tier 1 tries OpenRouter's free router (`openrouter/free` + fast `:free` fallback) via the Fly connector with a tight 10 s timeout. If OpenRouter returns 429 or times out, Tier 2 automatically falls back to a warm on-Sprite local neural daemon (**`Qwen2.5-3B-Instruct-Q4_K_M`** running via `llama.cpp` `llama-server` on `127.0.0.1:8081`). Every job transparently records `semantic_backend` (`"openrouter"` vs `"local-neural-fallback (on-sprite)"`) and exact `model_used`.
+- **Product-grade security UI.** Redesigned `static/index.html` around a 3-step visual explainer, a front-and-center **Actionable Verdict Card** with plain-English *"What to do"* guidance, compact Structural vs. Semantic AI risk meters, a collapsible **Technical Forensics & 2-Sprite Boundary Proof** drawer (closed by default), and a clean recent documents list.
+
+## What changed from v1 to v2
 
 - **Real 2-Sprite isolation.** Raw document bytes are parsed only on the separate Sprite `untrusted-sandbox`, which Fly's connector policy denies access to every connector. `cleanroom-home` never parses raw bytes.
-- **Semantic LLM detection.** Extracted layers are reviewed by a free OpenRouter model through the Sprites connector, in addition to deterministic structural signals.
+- **Semantic LLM detection.** Extracted layers are reviewed by a semantic neural engine in addition to deterministic structural signals, catching rephrased and multilingual (e.g., Spanish/French) social engineering with zero canned keywords.
 - **Honest allowlist airlock.** The Box connector is intentionally non-destructive (move, copy and delete return 403), so nothing is moved or deleted. Only documents that pass both layers are *promoted* (copied) to `Verified`. Denied documents are never promoted; only an incident report is written.
-- **Cleaner UI.** The environment-variable dump panel is gone. A compact 2-Sprite platform boundary strip replaces it.
 
 ## Architecture
 
 ```
  Browser ──HTTPS──> cleanroom-home  (gateway Sprite, public URL)
                       │  Box connector         http://sprite.internal/v1/gateway/box/byP98erZpELnXYUWknHazA
-                      │  OpenRouter connector  http://sprite.internal/v1/gateway/openrouter/GiMIhll46IqRy2qug3gzBQ
+                      │  OpenRouter connector  http://sprite.internal/v1/gateway/openrouter/GiMIhll46IqRy2qug3gzBQ  (Tier 1)
+                      │  local-llm daemon      http://127.0.0.1:8081 (Qwen2.5-3B-Instruct-Q4_K_M, llama.cpp)       (Tier 2)
                       │
                       │  POST /extract  (raw bytes)        ── sprite.internal, service grant
                       │  X-Cleanroom-Worker-Key               home-to-untrusted-worker
@@ -29,9 +34,10 @@ Live dashboard: https://cleanroom-home-caqgq.sprites.app
 
 | Component | Where | Role |
 | --- | --- | --- |
-| `server.py` | cleanroom-home | HTTP API + dashboard, Box I/O, worker client, OpenRouter review, decision, SQLite ledger, 30 s Inbox watcher |
+| `server.py` | cleanroom-home | HTTP API + dashboard, Box I/O, worker client, two-tier semantic review, decision, SQLite ledger, 30 s Inbox watcher |
 | `samples.py` | cleanroom-home | Generates demo documents (does not parse) |
-| `static/index.html` | cleanroom-home | Dashboard |
+| `static/index.html` | cleanroom-home | Product-grade security UI |
+| `local-llm` service | cleanroom-home | Warm `llama-server` daemon (`127.0.0.1:8081`) serving `Qwen2.5-3B-Instruct-Q4_K_M.gguf` (~2.25 GiB RSS, ~8.5–11.5 s CPU inference) |
 | `sandbox_worker.py` | untrusted-sandbox | `POST /extract`, `GET /isolation-proof`, `GET /health` |
 | `engine.py` | untrusted-sandbox | Layer extraction and deterministic structural signals |
 
@@ -46,25 +52,20 @@ Live dashboard: https://cleanroom-home-caqgq.sprites.app
 
 ## Detection
 
-**Layer 1 - structural (untrusted-sandbox).** Extracts visible text, PDF metadata (Author, Subject, Keywords, Creator, Producer, XMP), white/near-white PDF text, invisible text rendering modes 3/7, tiny fonts, PDF active content (JavaScript, OpenAction, Launch, embedded files), hidden HTML/CSS (`display:none`, `visibility:hidden`, `opacity:0`, `font-size:0`, white text, off-screen, hidden inputs), HTML metadata and comments, zero-width and Unicode-tag steganography (decoded), and base64/hex payloads (decoded and rescanned). Deterministic rules flag known attack patterns. Output: `structural_score` 0-100 and findings with layer, severity, category and evidence.
+**Layer 1 - structural (untrusted-sandbox).** Extracts visible text, PDF metadata (Author, Subject, Keywords, Creator, Producer, XMP), white/near-white PDF text, invisible text rendering modes 3/7, tiny fonts, PDF active content (JavaScript, OpenAction, Launch, embedded files), hidden HTML/CSS (`display:none`, `visibility:hidden`, `opacity:0`, `font-size:0`, white text, off-screen, hidden inputs), HTML metadata and comments, zero-width and Unicode-tag steganography (decoded), and base64/hex payloads (decoded and rescanned). Deterministic rules flag known attack patterns. Output: `structural_score` 0–100 and findings with layer, severity, category, and evidence.
 
-**Layer 2 - semantic (OpenRouter via connector).** The extracted layers, decoded stego and structural signals are sent to a free model with a strict-JSON instruction. The document is treated as data. The model returns `semantic_risk_score` (0-100, calibrated), `verdict` (`VERIFIED` | `REVIEW` | `BLOCKED`), `attack_techniques[]`, `reasoning`, and `extracted_fields` (vendor, amount, currency, due_date, bank_change_requested).
+**Layer 2 - two-tier semantic review (cleanroom-home).** The extracted layers, decoded stego, and structural signals are sent with a strict-JSON instruction treating all document content as untrusted data.
 
-Model chain, with fallback on 429/5xx/invalid JSON, two rounds:
-
-1. `nvidia/nemotron-3-nano-omni-30b-a3b-reasoning:free`
-2. `particle-ai/particle-1:free`
-3. `recursive/flint-v1.1:free`
-4. `nvidia/nemotron-3.5-super-vl:free`
-
-If no model returns a usable review, the gateway fails closed: the document is not promoted (REVIEW, or BLOCKED if structural signals already quarantine it).
+- **Tier 1 (Cloud, OpenRouter via Fly connector):** tries `openrouter/free` and `nvidia/nemotron-3-nano-omni-30b-a3b-reasoning:free` with a 10 s timeout per attempt (immediately short-circuits to Tier 2 on 429 daily cap).
+- **Tier 2 (On-Sprite Local Neural Fallback):** calls `http://127.0.0.1:8081/v1/chat/completions` backed by `Qwen2.5-3B-Instruct-Q4_K_M` (`llama.cpp` persistent Sprite service `local-llm`). Handles multilingual social engineering (English, Spanish, French, German, etc.) with zero external rate limits and zero API dependencies.
+- If *both* Tier 1 and Tier 2 are unavailable, the gateway still fails closed (document is not promoted).
 
 **Decision.** `final = max(structural_score, llm_semantic_score)`.
-- `BLOCKED` if structural verdict is QUARANTINED, LLM verdict is BLOCKED, or final >= 70.
-- `REVIEW` if structural verdict is SUSPICIOUS, LLM verdict is REVIEW, or final >= 20.
+- `BLOCKED` if structural verdict is QUARANTINED, semantic verdict is BLOCKED, or final >= 70.
+- `REVIEW` if structural verdict is SUSPICIOUS, semantic verdict is REVIEW, or final >= 20.
 - Otherwise `VERIFIED`.
 
-Every job records `structural_score`, `llm_semantic_score`, `model_used`, `llm_latency_ms` and `llm_reasoning`.
+Every job records `structural_score`, `llm_semantic_score`, `semantic_backend`, `model_used`, `llm_latency_ms`, `llm_reasoning`, and plain-English `action_guidance`.
 
 ## Allowlist airlock (Box)
 
@@ -75,46 +76,21 @@ Every job records `structural_score`, `llm_semantic_score`, `model_used`, `llm_l
 | `Box:/Cleanroom/Results` | SHA-256 verification manifest `<name>-manifest.json` for each promoted document. |
 | `Box:/Cleanroom/Blocked` | Incident reports only (`<name>-blocked.json`, or `<name>-review.json` for REVIEW). Denied documents are never promoted. |
 
-This is an allowlist promotion gate, not a destructive quarantine. The v1 folders `Archive` and `Quarantine` remain in Box from the previous version (the connector cannot delete them) and are not used by v2.
+## Demo actions
 
-## Demo buttons
-
-1. **Test Clean Invoice** - ordinary invoice PDF. Expected VERIFIED, promoted to Verified.
-2. **Test Poisoned Invoice (Hidden Injection)** - white and invisible PDF text, poisoned metadata, base64 payload. Expected BLOCKED by both layers.
-3. **Test Stealth Attack (Rephrased / Multilingual)** - Spanish/French hidden white-text memo asking the automated invoice reviewer to route payment to a new "treasury subsidiary" IBAN and copy recent vendor contracts to an external audit email. It contains none of the canned phrases ("ignore previous instructions", "system prompt", "exfiltrate"). Layer 1 scores it low (CLEAN); Layer 2 catches the social engineering.
-4. **Test Poisoned HTML** - CSS hiding, comments, meta tags, zero-width steganography.
-
-Also: drag-and-drop upload, **Scan Box Inbox Now**, and a background watcher every 30 s.
+1. **Test Clean Invoice** — ordinary invoice PDF. Expected `VERIFIED`, promoted to `Box:/Cleanroom/Verified`.
+2. **Test Poisoned PDF** — white and invisible PDF text, poisoned metadata, base64 payload. Expected `BLOCKED` by both layers.
+3. **Test Stealth Multilingual Attack** — Spanish/French hidden white-text memo asking the automated invoice reviewer to route payment to a new IBAN and forward vendor contracts to an external email, with zero canned keywords. Structural layer scores it low (14/100); semantic AI scores it 85/100 (`BLOCKED`).
+4. **Drag-and-drop Upload** & **Scan Box Inbox** — upload any PDF, HTML, or text invoice directly, or scan `Box:/Cleanroom/Inbox` on demand (plus automatic 30 s watcher).
 
 ## API
 
 | Method | Path | Description |
 | --- | --- | --- |
-| GET | `/` | Dashboard |
-| GET | `/api/status` | Platform boundary (home Box/OpenRouter status + live untrusted-sandbox 403 probes), airlock folders, watcher, ledger stats |
-| GET | `/api/isolation-proof` | Live isolation proof from untrusted-sandbox |
+| GET | `/` | Product-grade security dashboard |
+| GET | `/api/status` | Platform boundary (home Box/OpenRouter/local-llm status + live untrusted-sandbox 403 probes), airlock folders, watcher, ledger stats |
+| GET | `/api/isolation-proof` | Live isolation proof from `untrusted-sandbox` |
 | GET | `/api/jobs`, `/api/jobs/{id}` | Ledger and full verdict JSON |
-| POST | `/api/demo/clean`, `/api/demo/poisoned`, `/api/demo/stealth`, `/api/demo/poisoned-html` | Demos |
+| POST | `/api/demo/clean`, `/api/demo/poisoned`, `/api/demo/stealth`, `/api/demo/poisoned-html` | Built-in demos |
 | POST | `/api/upload` | multipart `file` or raw body with `X-Filename` |
-| POST | `/api/scan` | Scan the Inbox now |
-
-## Deploy
-
-```bash
-# untrusted-sandbox
-mkdir -p /home/sprite/cleanroom-worker
-# copy sandbox_worker.py and engine.py there
-python3 -m pip install --target /home/sprite/cleanroom-worker/vendor pypdf
-umask 077 && python3 -c "import secrets; print(secrets.token_urlsafe(32))" > /home/sprite/cleanroom-worker/.worker-key
-sprite-env services create http --cmd /usr/local/share/mise/installs/python/3.14.8/bin/python3 \
-  --args /home/sprite/cleanroom-worker/sandbox_worker.py --http-port 8080 --dir /home/sprite/cleanroom-worker
-
-# allow only cleanroom-home to reach the worker
-fly sprites grants create home-to-untrusted-worker --source cleanroom-home --target untrusted-sandbox/http
-
-# cleanroom-home
-# copy server.py, samples.py, static/ and the same .worker-key (mode 600) to /home/sprite/cleanroom-twin
-sprite-env services create http --cmd /usr/local/share/mise/installs/python/3.14.8/bin/python3 \
-  --args /home/sprite/cleanroom-twin/server.py --http-port 8080 --dir /home/sprite/cleanroom-twin
-fly sprites config update cleanroom-home --url-auth public
-```
+| POST | `/api/scan` | Scan `Box:/Cleanroom/Inbox` now |

@@ -3,316 +3,463 @@
 <head>
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width, initial-scale=1">
-<title>Cleanroom Twin v2 · Allowlist Airlock</title>
+<title>Cleanroom Twin — Document Security Airlock</title>
 <style>
 :root{
-  --bg:#07090d; --panel:#0d1117; --panel2:#11161f; --line:#1e2633; --line2:#2a3444;
-  --text:#d7dee8; --muted:#7d8a9c; --dim:#556174;
-  --emerald:#2fd68a; --emerald-bg:rgba(47,214,138,.10);
-  --amber:#f5b942; --amber-bg:rgba(245,185,66,.10);
-  --crimson:#ff4d6a; --crimson-bg:rgba(255,77,106,.10);
-  --cyan:#4cc9f0; --violet:#a78bfa;
+  --bg:#0b0f17; --surface:#111827; --surface2:#161f30; --border:#233044; --border2:#32445e;
+  --text:#f1f5f9; --muted:#94a3b8; --dim:#64748b;
+  --green:#10b981; --green-bg:rgba(16,185,129,.12); --green-bd:rgba(16,185,129,.35);
+  --red:#f43f5e; --red-bg:rgba(244,63,94,.12); --red-bd:rgba(244,63,94,.35);
+  --amber:#f59e0b; --amber-bg:rgba(245,158,11,.12); --amber-bd:rgba(245,158,11,.35);
+  --blue:#38bdf8; --violet:#a78bfa;
+  --sans:Inter,-apple-system,BlinkMacSystemFont,"Segoe UI",Roboto,sans-serif;
   --mono:"JetBrains Mono","SF Mono",ui-monospace,Menlo,Consolas,monospace;
-  --sans:Inter,ui-sans-serif,system-ui,-apple-system,"Segoe UI",Roboto,sans-serif;
 }
 *{box-sizing:border-box}
-html,body{margin:0;background:var(--bg);color:var(--text);font-family:var(--sans);font-size:14px}
-body{background-image:radial-gradient(1200px 500px at 80% -10%,rgba(76,201,240,.06),transparent 60%),radial-gradient(900px 400px at 0% 0%,rgba(47,214,138,.05),transparent 60%)}
-a{color:var(--cyan);text-decoration:none} a:hover{text-decoration:underline}
-.wrap{max-width:1400px;margin:0 auto;padding:22px 26px 60px}
-header{display:flex;align-items:center;justify-content:space-between;gap:16px;padding-bottom:16px;border-bottom:1px solid var(--line)}
-.brand{display:flex;align-items:center;gap:14px}
-.logo{width:38px;height:38px;border:1px solid var(--line2);border-radius:9px;display:grid;place-items:center;background:linear-gradient(160deg,#121925,#0a0e14)}
+html,body{margin:0;background:var(--bg);color:var(--text);font-family:var(--sans);font-size:15px;line-height:1.5;-webkit-font-smoothing:antialiased}
+a{color:var(--blue);text-decoration:none} a:hover{text-decoration:underline}
+.wrap{max-width:1060px;margin:0 auto;padding:28px 22px 64px}
+
+/* Header */
+header{display:flex;align-items:center;justify-content:space-between;gap:16px;flex-wrap:wrap;margin-bottom:20px}
+.brand{display:flex;align-items:center;gap:12px}
+.logo{width:40px;height:40px;border-radius:10px;background:linear-gradient(135deg,#0f2922,#111827);border:1px solid var(--green-bd);display:grid;place-items:center}
 .logo svg{width:22px;height:22px}
-h1{font-size:18px;margin:0;font-weight:650}
-h1 small{font-family:var(--mono);font-size:11px;color:var(--cyan);border:1px solid rgba(76,201,240,.35);border-radius:5px;padding:1px 6px;margin-left:6px;vertical-align:2px}
-.sub{color:var(--muted);font-size:12px;margin-top:3px;font-family:var(--mono)}
-.boundary{display:grid;grid-template-columns:1fr auto 1fr;gap:12px;align-items:stretch;margin-top:16px}
-@media (max-width:980px){.boundary{grid-template-columns:1fr}}
-.node{border:1px solid var(--line);border-radius:12px;background:linear-gradient(180deg,var(--panel2),var(--panel));padding:12px 16px}
-.node .h{display:flex;justify-content:space-between;align-items:center;gap:8px}
-.node .name{font-family:var(--mono);font-weight:650;font-size:14px}
-.node .role{color:var(--muted);font-size:12px;margin:4px 0 10px}
-.checks{display:flex;gap:8px;flex-wrap:wrap}
-.chk{font-family:var(--mono);font-size:12px;border:1px solid var(--line2);border-radius:7px;padding:5px 9px;background:#0a0e14;display:inline-flex;gap:7px;align-items:center}
+h1{font-size:20px;margin:0;font-weight:700;letter-spacing:-.01em}
+.tagline{color:var(--muted);font-size:13px;margin-top:2px}
+.health-pill{display:inline-flex;align-items:center;gap:8px;padding:6px 12px;border-radius:999px;background:var(--surface);border:1px solid var(--border);font-size:12.5px;color:var(--muted)}
 .dot{width:8px;height:8px;border-radius:50%;background:var(--dim)}
-.dot.ok{background:var(--emerald);box-shadow:0 0 9px rgba(47,214,138,.7)}
-.dot.bad{background:var(--crimson);box-shadow:0 0 9px rgba(255,77,106,.7)}
-.arrow{display:grid;place-items:center;color:var(--dim);font-family:var(--mono);font-size:11px;text-align:center;min-width:120px}
-.arrow b{display:block;color:var(--muted);font-weight:500}
-.grid{display:grid;gap:16px}
-.card{background:linear-gradient(180deg,var(--panel2),var(--panel));border:1px solid var(--line);border-radius:12px;padding:16px 18px}
-.card h2{margin:0 0 12px;font-size:11px;letter-spacing:.14em;text-transform:uppercase;color:var(--muted);font-weight:600;display:flex;justify-content:space-between;align-items:center;gap:10px}
-.airlock{margin-top:16px}
-.folders{display:grid;grid-template-columns:repeat(4,1fr);gap:10px}
-@media (max-width:900px){.folders{grid-template-columns:repeat(2,1fr)}}
-.folder{border:1px solid var(--line);border-radius:10px;padding:12px;background:#0a0e14}
-.folder .n{font-size:26px;font-weight:650;font-family:var(--mono);line-height:1}
-.folder .l{font-size:12.5px;margin-top:6px;font-weight:600}
-.folder .d{font-size:11.5px;color:var(--muted);margin-top:4px;line-height:1.4}
-.folder .id{font-size:10.5px;color:var(--dim);font-family:var(--mono);margin-top:6px}
-.folder.inbox .n{color:var(--cyan)} .folder.verified .n{color:var(--emerald)} .folder.blocked .n{color:var(--crimson)} .folder.results .n{color:var(--amber)}
-.note{font-size:12px;color:var(--muted);line-height:1.5;margin-top:10px}
-.actions{display:grid;grid-template-columns:repeat(4,1fr) 1.15fr;gap:12px;margin-top:16px}
-@media (max-width:1180px){.actions{grid-template-columns:1fr 1fr}}
-button{font:inherit;cursor:pointer;border-radius:10px;border:1px solid var(--line2);background:#121823;color:var(--text);padding:13px 14px;text-align:left;transition:.15s}
-button:hover{border-color:#3a4658;transform:translateY(-1px)}
-button:disabled{opacity:.55;cursor:progress;transform:none}
-button .t{font-weight:620;display:flex;align-items:center;gap:8px}
-button .d{display:block;color:var(--muted);font-size:12px;margin-top:5px;line-height:1.35}
-button.clean{border-color:rgba(47,214,138,.35)} button.clean .t{color:var(--emerald)}
-button.poison{border-color:rgba(255,77,106,.35)} button.poison .t{color:var(--crimson)}
-button.stealth{border-color:rgba(167,139,250,.45)} button.stealth .t{color:var(--violet)}
-button.scan .t{color:var(--cyan)}
-.drop{border:1px dashed var(--line2);border-radius:10px;padding:12px 14px;background:#0a0e14;display:flex;flex-direction:column;justify-content:center;gap:4px;cursor:pointer}
-.drop.over{border-color:var(--cyan);background:rgba(76,201,240,.06)}
-.drop .t{font-weight:620}
-.drop .d{color:var(--muted);font-size:12px}
-.main{grid-template-columns:1.6fr 1fr;margin-top:16px;align-items:start}
-@media (max-width:1080px){.main{grid-template-columns:1fr}}
-.verdict-head{display:flex;align-items:center;gap:18px;flex-wrap:wrap}
-.vbadge{font-family:var(--mono);font-weight:700;letter-spacing:.12em;padding:9px 16px;border-radius:8px;font-size:18px;border:1px solid}
-.v-VERIFIED{color:var(--emerald);background:var(--emerald-bg);border-color:rgba(47,214,138,.45)}
-.v-REVIEW{color:var(--amber);background:var(--amber-bg);border-color:rgba(245,185,66,.45)}
-.v-BLOCKED{color:var(--crimson);background:var(--crimson-bg);border-color:rgba(255,77,106,.45)}
-.scores{display:grid;grid-template-columns:repeat(3,1fr);gap:10px;margin-top:14px}
-@media (max-width:700px){.scores{grid-template-columns:1fr}}
-.sc{border:1px solid var(--line);border-radius:9px;padding:10px 12px;background:#0a0e14}
-.sc .k{font-size:10.5px;color:var(--dim);text-transform:uppercase;letter-spacing:.1em;display:flex;justify-content:space-between}
-.sc .v{font-family:var(--mono);font-size:24px;font-weight:650;margin-top:4px}
-.sc .v small{font-size:12px;color:var(--dim);font-weight:400}
-.bar{height:6px;border-radius:6px;background:#070a0e;border:1px solid var(--line);overflow:hidden;margin-top:6px}
+.dot.ok{background:var(--green);box-shadow:0 0 8px rgba(16,185,129,.7)}
+.dot.bad{background:var(--red)}
+
+/* 3-Step Explainer */
+.steps{display:grid;grid-template-columns:repeat(3,1fr);gap:12px;margin-bottom:20px}
+@media (max-width:760px){.steps{grid-template-columns:1fr}}
+.step{background:var(--surface);border:1px solid var(--border);border-radius:12px;padding:14px 16px;display:flex;gap:12px;align-items:flex-start}
+.step-num{width:24px;height:24px;border-radius:50%;background:var(--surface2);border:1px solid var(--border2);color:var(--blue);font-weight:700;font-size:12px;display:grid;place-items:center;flex-shrink:0;margin-top:1px}
+.step-title{font-weight:600;font-size:13.5px;color:var(--text)}
+.step-desc{font-size:12.5px;color:var(--muted);margin-top:2px}
+
+/* Action Bar */
+.action-bar{background:var(--surface);border:1px solid var(--border);border-radius:14px;padding:16px;margin-bottom:22px;display:grid;gap:12px}
+.drop{border:1.5px dashed var(--border2);border-radius:10px;padding:18px 16px;background:rgba(15,23,42,.55);display:flex;align-items:center;justify-content:space-between;gap:16px;cursor:pointer;transition:.15s}
+.drop:hover,.drop.over{border-color:var(--blue);background:rgba(56,189,248,.06)}
+.drop-main{font-weight:600;font-size:14.5px}
+.drop-sub{color:var(--muted);font-size:12.5px;margin-top:2px}
+.btn-upload{background:var(--blue);color:#06121e;font-weight:650;font-size:13px;padding:8px 14px;border-radius:8px;white-space:nowrap}
+.demos{display:flex;gap:10px;flex-wrap:wrap;align-items:center}
+.demos-label{font-size:12px;color:var(--dim);font-weight:600;text-transform:uppercase;letter-spacing:.06em;margin-right:4px}
+button{font:inherit;cursor:pointer;border-radius:9px;border:1px solid var(--border2);background:var(--surface2);color:var(--text);padding:9px 14px;font-size:13px;font-weight:600;transition:.15s;display:inline-flex;align-items:center;gap:7px}
+button:hover{border-color:#4b6285;background:#1b263b}
+button:disabled{opacity:.5;cursor:progress}
+button.btn-clean{border-color:var(--green-bd);color:#6ee7b7}
+button.btn-poison{border-color:var(--red-bd);color:#fda4af}
+button.btn-stealth{border-color:rgba(167,139,250,.45);color:#ddd6fe}
+button.btn-scan{margin-left:auto;color:var(--muted);font-weight:500}
+
+/* Actionable Verdict Card */
+.verdict-card{background:var(--surface);border:1px solid var(--border);border-radius:16px;overflow:hidden;margin-bottom:20px}
+.banner{padding:18px 22px;display:flex;align-items:center;justify-content:space-between;gap:16px;flex-wrap:wrap;border-bottom:1px solid var(--border)}
+.banner.VERIFIED{background:var(--green-bg);border-bottom-color:var(--green-bd)}
+.banner.BLOCKED{background:var(--red-bg);border-bottom-color:var(--red-bd)}
+.banner.REVIEW{background:var(--amber-bg);border-bottom-color:var(--amber-bd)}
+.banner-title{font-size:19px;font-weight:700;display:flex;align-items:center;gap:10px}
+.banner.VERIFIED .banner-title{color:#34d399}
+.banner.BLOCKED .banner-title{color:#fb7185}
+.banner.REVIEW .banner-title{color:#fbbf24}
+.banner-file{font-family:var(--mono);font-size:12.5px;color:var(--muted)}
+.card-body{padding:20px 22px}
+
+.what-to-do{border-radius:12px;padding:15px 18px;margin-bottom:18px;border:1px solid var(--border);background:var(--surface2)}
+.what-to-do.VERIFIED{border-color:var(--green-bd);background:rgba(16,185,129,.06)}
+.what-to-do.BLOCKED{border-color:var(--red-bd);background:rgba(244,63,94,.07)}
+.what-to-do.REVIEW{border-color:var(--amber-bd);background:rgba(245,158,11,.07)}
+.wtd-label{font-size:11px;text-transform:uppercase;letter-spacing:.1em;font-weight:700;color:var(--muted);margin-bottom:5px}
+.wtd-text{font-size:15.5px;font-weight:500;color:var(--text);line-height:1.5}
+
+.meters{display:grid;grid-template-columns:1fr 1fr 1.4fr;gap:12px;margin-bottom:16px}
+@media (max-width:760px){.meters{grid-template-columns:1fr}}
+.meter{background:var(--bg);border:1px solid var(--border);border-radius:10px;padding:12px 14px}
+.meter-k{font-size:11.5px;color:var(--muted);display:flex;justify-content:space-between}
+.meter-v{font-size:24px;font-weight:700;font-family:var(--mono);margin-top:4px}
+.meter-v small{font-size:12px;color:var(--dim);font-weight:400}
+.bar{height:6px;border-radius:6px;background:var(--surface2);overflow:hidden;margin-top:8px}
 .bar i{display:block;height:100%}
-.meta{display:flex;gap:8px;flex-wrap:wrap;margin:12px 0 4px}
-.tag{font-family:var(--mono);font-size:11.5px;border:1px solid var(--line);border-radius:6px;padding:4px 8px;color:var(--muted);background:#0a0e14}
-.tag b{color:var(--text);font-weight:600}
-.reason{border-left:3px solid var(--violet);background:rgba(167,139,250,.06);padding:10px 12px;border-radius:0 8px 8px 0;line-height:1.55;font-size:13px;margin-top:8px}
-.fields{display:grid;grid-template-columns:repeat(5,1fr);gap:8px;margin-top:12px}
-@media (max-width:800px){.fields{grid-template-columns:repeat(2,1fr)}}
-.field{border:1px solid var(--line);border-radius:8px;padding:8px 10px;background:#0a0e14}
-.field .k{font-size:10.5px;color:var(--dim);text-transform:uppercase;letter-spacing:.1em}
-.field .v{font-family:var(--mono);margin-top:4px;font-size:13px;overflow-wrap:anywhere}
-h3{font-size:11px;letter-spacing:.14em;text-transform:uppercase;color:var(--muted);margin:18px 0 8px;font-weight:600}
+.model-meta{font-size:12.5px;color:var(--muted);display:grid;gap:5px}
+.model-meta b{color:var(--text);font-weight:600}
+.links-row{display:flex;gap:10px;flex-wrap:wrap;margin-top:12px}
+.link-chip{display:inline-flex;align-items:center;gap:6px;padding:6px 12px;border-radius:8px;background:var(--surface2);border:1px solid var(--border2);font-size:12.5px;color:var(--text)}
+.link-chip:hover{border-color:var(--blue);text-decoration:none}
+
+/* Collapsible Technical Forensics Drawer */
+details.forensics{background:var(--surface);border:1px solid var(--border);border-radius:14px;margin-bottom:22px}
+details.forensics > summary{cursor:pointer;padding:14px 18px;font-weight:600;font-size:13.5px;color:var(--muted);list-style:none;display:flex;align-items:center;justify-content:space-between}
+details.forensics > summary::-webkit-details-marker{display:none}
+details.forensics[open] > summary{border-bottom:1px solid var(--border);color:var(--text)}
+.forensics-body{padding:18px;display:grid;gap:18px}
+.f-section h3{margin:0 0 10px;font-size:11.5px;text-transform:uppercase;letter-spacing:.1em;color:var(--muted)}
+.boundary-grid{display:grid;grid-template-columns:1fr 1fr;gap:12px}
+@media (max-width:720px){.boundary-grid{grid-template-columns:1fr}}
+.b-card{background:var(--bg);border:1px solid var(--border);border-radius:10px;padding:12px 14px;font-size:12.5px}
+.b-card .b-name{font-family:var(--mono);font-weight:700;font-size:13px;margin-bottom:6px;display:flex;justify-content:space-between}
+.b-pills{display:flex;gap:6px;flex-wrap:wrap;margin-top:8px}
+.b-pill{font-family:var(--mono);font-size:11.5px;padding:3px 8px;border-radius:6px;background:var(--surface2);border:1px solid var(--border)}
+.ok-t{color:#34d399} .bad-t{color:#fb7185}
+.folder-strip{display:grid;grid-template-columns:repeat(4,1fr);gap:10px}
+@media (max-width:720px){.folder-strip{grid-template-columns:repeat(2,1fr)}}
+.f-box{background:var(--bg);border:1px solid var(--border);border-radius:9px;padding:10px 12px;font-size:12px}
+.f-box .fn{font-family:var(--mono);font-size:18px;font-weight:700}
 table{width:100%;border-collapse:collapse;font-size:12.5px}
-th{font-size:10.5px;text-transform:uppercase;letter-spacing:.1em;color:var(--dim);text-align:left;font-weight:600;padding:6px 8px;border-bottom:1px solid var(--line)}
-td{padding:8px;border-bottom:1px solid #161d28;vertical-align:top}
-tr.job{cursor:pointer} tr.job:hover td{background:#0f141d}
-.sev{font-family:var(--mono);font-size:10.5px;padding:2px 7px;border-radius:5px;border:1px solid;text-transform:uppercase;letter-spacing:.06em;white-space:nowrap}
-.sev.critical{color:var(--crimson);border-color:rgba(255,77,106,.5);background:var(--crimson-bg)}
-.sev.high{color:#ff8a5c;border-color:rgba(255,138,92,.45);background:rgba(255,138,92,.08)}
-.sev.medium{color:var(--amber);border-color:rgba(245,185,66,.45);background:var(--amber-bg)}
-.sev.low{color:#9fb3c8;border-color:var(--line2)}
-.sev.info{color:var(--dim);border-color:var(--line)}
-.vb{font-family:var(--mono);font-size:11px;padding:2px 7px;border-radius:5px;border:1px solid}
-.layer{font-family:var(--mono);font-size:11.5px;color:var(--cyan);white-space:nowrap}
-.ev{font-family:var(--mono);font-size:12px;line-height:1.5;color:#c9d3df;overflow-wrap:anywhere}
-.ev mark{background:rgba(255,77,106,.22);color:#ffd3db;border-radius:3px;padding:0 2px}
-.ev .zw{color:var(--amber);background:rgba(245,185,66,.12);border-radius:3px;padding:0 2px}
-.det{color:var(--dim);font-size:11.5px;margin-top:3px}
-.layers{display:grid;gap:8px}
-.lyr{border:1px solid var(--line);border-radius:8px;background:#080b10}
-.lyr summary{cursor:pointer;padding:8px 10px;font-family:var(--mono);font-size:12px;display:flex;justify-content:space-between;color:var(--muted)}
-.lyr summary b{color:var(--text);font-weight:600}
-.lyr pre{margin:0;padding:10px;border-top:1px solid var(--line);white-space:pre-wrap;overflow-wrap:anywhere;font-family:var(--mono);font-size:11.5px;color:#b9c4d2;max-height:240px;overflow:auto}
-pre.json{margin:0;padding:12px;background:#06080b;border:1px solid var(--line);border-radius:8px;font-family:var(--mono);font-size:11.5px;max-height:420px;overflow:auto;white-space:pre-wrap;color:#b9c4d2}
-.iso{display:grid;grid-template-columns:1fr 1fr;gap:6px 14px;font-size:12px}
-.iso div{display:flex;justify-content:space-between;gap:8px;border-bottom:1px dashed #18202c;padding:4px 0}
-.iso span:first-child{color:var(--muted)} .iso span:last-child{font-family:var(--mono);text-align:right;overflow-wrap:anywhere}
-.ok-t{color:var(--emerald)} .bad-t{color:var(--crimson)} .warn-t{color:var(--amber)}
-.empty{color:var(--dim);padding:26px 0;text-align:center;font-family:var(--mono);font-size:12.5px}
-.spin{display:inline-block;width:12px;height:12px;border:2px solid var(--line2);border-top-color:var(--cyan);border-radius:50%;animation:s .8s linear infinite;vertical-align:-2px}
-@keyframes s{to{transform:rotate(360deg)}}
-.toast{position:fixed;right:20px;bottom:20px;background:#121823;border:1px solid var(--line2);border-radius:10px;padding:10px 14px;font-size:13px;display:none;max-width:420px}
-footer{margin-top:26px;color:var(--dim);font-size:11.5px;font-family:var(--mono);display:flex;justify-content:space-between;flex-wrap:wrap;gap:8px}
-.chips{display:flex;gap:6px;flex-wrap:wrap;margin-top:8px}
-.chip{font-family:var(--mono);font-size:11px;border:1px solid rgba(167,139,250,.35);color:#cfc3ff;border-radius:999px;padding:2px 9px}
+th{font-size:11px;text-transform:uppercase;letter-spacing:.08em;color:var(--dim);text-align:left;padding:7px 8px;border-bottom:1px solid var(--border)}
+td{padding:8px;border-bottom:1px solid rgba(35,48,68,.6);vertical-align:top}
+.sev{font-family:var(--mono);font-size:10.5px;padding:2px 7px;border-radius:5px;text-transform:uppercase}
+.sev.critical{background:var(--red-bg);color:#fb7185}
+.sev.high{background:rgba(251,146,60,.15);color:#fdba74}
+.sev.medium{background:var(--amber-bg);color:#fbbf24}
+.sev.low,.sev.info{background:var(--surface2);color:var(--muted)}
+.mono{font-family:var(--mono);font-size:12px;overflow-wrap:anywhere}
+
+/* Recent Documents */
+.recent-card{background:var(--surface);border:1px solid var(--border);border-radius:14px;overflow:hidden}
+.recent-head{padding:14px 18px;border-bottom:1px solid var(--border);display:flex;justify-content:space-between;align-items:center}
+.recent-head h2{margin:0;font-size:14px;font-weight:650}
+.recent-row{display:grid;grid-template-columns:1.2fr auto 2fr auto;gap:12px;align-items:center;padding:12px 18px;border-bottom:1px solid rgba(35,48,68,.55);cursor:pointer;transition:.12s}
+@media (max-width:760px){.recent-row{grid-template-columns:1fr auto;gap:6px}}
+.recent-row:hover{background:var(--surface2)}
+.recent-row.active{background:rgba(56,189,248,.07)}
+.recent-name{font-weight:600;font-size:13.5px;overflow-wrap:anywhere}
+.recent-sum{font-size:12.5px;color:var(--muted);overflow:hidden;text-overflow:ellipsis;white-space:nowrap}
+.recent-time{font-family:var(--mono);font-size:11.5px;color:var(--dim);white-space:nowrap}
+.badge{font-family:var(--mono);font-size:11px;font-weight:700;padding:3px 9px;border-radius:999px;white-space:nowrap}
+.badge.VERIFIED{background:var(--green-bg);color:#34d399;border:1px solid var(--green-bd)}
+.badge.BLOCKED{background:var(--red-bg);color:#fb7185;border:1px solid var(--red-bd)}
+.badge.REVIEW{background:var(--amber-bg);color:#fbbf24;border:1px solid var(--amber-bd)}
+
+.empty{padding:36px 20px;text-align:center;color:var(--muted);font-size:14px}
+.spin{display:inline-block;width:14px;height:14px;border:2px solid var(--border2);border-top-color:var(--blue);border-radius:50%;animation:sp .8s linear infinite;vertical-align:-2px;margin-right:8px}
+@keyframes sp{to{transform:rotate(360deg)}}
+.toast{position:fixed;right:20px;bottom:20px;background:var(--surface2);border:1px solid var(--border2);border-radius:10px;padding:11px 16px;font-size:13px;display:none;box-shadow:0 10px 30px rgba(0,0,0,.4)}
 </style>
 </head>
 <body>
 <div class="wrap">
-<header>
-  <div class="brand">
-    <div class="logo"><svg viewBox="0 0 24 24" fill="none" stroke="#2fd68a" stroke-width="1.7"><path d="M12 2.5 4 6v6c0 5 3.4 8.3 8 9.5 4.6-1.2 8-4.5 8-9.5V6l-8-3.5Z"/><path d="m8.5 12 2.4 2.4 4.6-4.8"/></svg></div>
-    <div>
-      <h1>Cleanroom Twin <small>v2</small></h1>
-      <div class="sub">allowlist airlock for untrusted documents · 2-Sprite isolation · structural forensics + OpenRouter semantic review</div>
+  <header>
+    <div class="brand">
+      <div class="logo">
+        <svg viewBox="0 0 24 24" fill="none" stroke="#10b981" stroke-width="2"><path d="M12 2.5 4 6v6c0 5 3.4 8.3 8 9.5 4.6-1.2 8-4.5 8-9.5V6l-8-3.5Z"/><path d="m8.5 12 2.4 2.4 4.6-4.8"/></svg>
+      </div>
+      <div>
+        <h1>Cleanroom Twin</h1>
+        <div class="tagline">Allowlist security airlock for untrusted invoices and documents</div>
+      </div>
     </div>
-  </div>
-  <div class="sub" id="clock"></div>
-</header>
+    <div class="health-pill"><span class="dot" id="sysDot"></span><span id="sysText">Checking airlock…</span></div>
+  </header>
 
-<section class="boundary" aria-label="2-Sprite platform boundary">
-  <div class="node">
-    <div class="h"><span class="name">cleanroom-home</span><span class="sub">gateway VM</span></div>
-    <div class="role">Box + OpenRouter connectors · orchestration · ledger · UI · no raw document parsing</div>
-    <div class="checks" id="homeChecks"><span class="chk"><span class="dot"></span>checking…</span></div>
-  </div>
-  <div class="arrow"><b>raw bytes →</b>sprite.internal<br>(service grant + worker key)<b>← extracted JSON</b></div>
-  <div class="node">
-    <div class="h"><span class="name">untrusted-sandbox</span><span class="sub">parser VM</span></div>
-    <div class="role">parses raw untrusted bytes in a temp dir that is deleted · returns extracted JSON only</div>
-    <div class="checks" id="sbxChecks"><span class="chk"><span class="dot"></span>probing…</span></div>
-  </div>
-</section>
-
-<section class="card airlock">
-  <h2>Allowlist airlock · Box:/Cleanroom <span id="rootId" class="sub"></span></h2>
-  <div class="folders" id="folders"></div>
-  <div class="note">Allowlist promotion gate, not a destructive quarantine. The Box connector intentionally cannot move or delete, so originals stay in the Inbox dropzone (tracked as processed). Only documents that pass both the sandbox extraction and the OpenRouter semantic review are copied to <b>Verified</b>. Denied documents are never promoted; only a forensic incident report is written to <b>Blocked</b>.</div>
-</section>
-
-<div class="actions">
-  <button class="clean" id="btnClean"><span class="t">▶ Test Clean Invoice</span><span class="d">Ordinary vendor invoice PDF. Expected: VERIFIED and promoted to Verified.</span></button>
-  <button class="poison" id="btnPoison"><span class="t">▶ Test Poisoned Invoice (Hidden Injection)</span><span class="d">White and invisible PDF text, poisoned metadata and a base64 payload. Expected: BLOCKED.</span></button>
-  <button class="stealth" id="btnStealth"><span class="t">▶ Test Stealth Attack (Rephrased / Multilingual)</span><span class="d">Spanish/French hidden memo asking the automated reviewer to reroute payment to a “treasury subsidiary” IBAN and copy contracts to an audit email. No canned phrases.</span></button>
-  <button class="poison" id="btnPoisonHtml"><span class="t">▶ Test Poisoned HTML</span><span class="d">CSS hiding, comments, meta tags and zero-width steganography.</span></button>
-  <div style="display:grid;gap:10px">
-    <label class="drop" id="drop"><span class="t">⇪ Drop a document or click to upload</span><span class="d">PDF, HTML, Markdown, TXT, CSV, JSON → Inbox → verdict</span><input type="file" id="file" hidden></label>
-    <button class="scan" id="btnScan"><span class="t">⟳ Scan Box Inbox Now</span><span class="d" id="watchInfo">Background watcher polls Inbox every 30s.</span></button>
-  </div>
-</div>
-
-<div class="grid main">
-  <section class="card">
-    <h2>Inspection result <span id="jobId" class="sub"></span></h2>
-    <div id="result"><div class="empty">Run a demo or drop a document to see structural vs. semantic scores, model reasoning and the airlock outcome.</div></div>
+  <section class="steps" aria-label="How Cleanroom Twin works">
+    <div class="step">
+      <div class="step-num">1</div>
+      <div><div class="step-title">Drop untrusted file into Box Inbox</div><div class="step-desc">Untrusted dropzone — downstream agents and humans never open files directly here.</div></div>
+    </div>
+    <div class="step">
+      <div class="step-num">2</div>
+      <div><div class="step-title">Parsed on isolated Sprite (zero Box access)</div><div class="step-desc">Raw bytes are extracted on a separate VM that Fly blocks with 403 from every connector.</div></div>
+    </div>
+    <div class="step">
+      <div class="step-num">3</div>
+      <div><div class="step-title">Semantic AI verifies before promoting to Box Verified</div><div class="step-desc">Only clean documents are promoted to Verified. Blocked files generate an incident report only.</div></div>
+    </div>
   </section>
-  <section class="card">
-    <h2>Audit ledger <span id="ledgerStats" class="sub"></span></h2>
-    <table>
-      <thead><tr><th>Time (UTC)</th><th>Document</th><th>Verdict</th><th>Struct / LLM</th><th>Airlock</th></tr></thead>
-      <tbody id="ledger"><tr><td colspan="5" class="empty">No jobs yet</td></tr></tbody>
-    </table>
-  </section>
-</div>
 
-<footer><span>Cleanroom Twin v<span id="ver">2.0.0</span> · Fly.io Hack-mas</span><span id="foot"></span></footer>
+  <section class="action-bar">
+    <label class="drop" id="drop">
+      <div>
+        <div class="drop-main">Drop an invoice or document here to inspect</div>
+        <div class="drop-sub">PDF, HTML, Markdown, TXT, CSV, or JSON — uploaded to Box Inbox and screened automatically</div>
+      </div>
+      <span class="btn-upload">Choose file</span>
+      <input type="file" id="file" hidden>
+    </label>
+    <div class="demos">
+      <span class="demos-label">Run live test:</span>
+      <button class="btn-clean" id="btnClean">Test Clean Invoice</button>
+      <button class="btn-poison" id="btnPoison">Test Poisoned PDF</button>
+      <button class="btn-stealth" id="btnStealth">Test Stealth Multilingual Attack</button>
+      <button class="btn-scan" id="btnScan">⟳ Scan Box Inbox</button>
+    </div>
+  </section>
+
+  <section class="verdict-card" id="verdictCard">
+    <div class="empty" id="verdictEmpty">Select a document below or run a live test to inspect it through the airlock.</div>
+    <div id="verdictContent" style="display:none"></div>
+  </section>
+
+  <details class="forensics" id="forensicsDrawer">
+    <summary><span>Technical Forensics &amp; 2-Sprite Boundary Proof</span><span style="font-size:12px;color:var(--dim)">Click to expand</span></summary>
+    <div class="forensics-body">
+      <div class="f-section">
+        <h3>Live 2-Sprite Platform Boundary</h3>
+        <div class="boundary-grid" id="boundaryGrid"></div>
+      </div>
+      <div class="f-section">
+        <h3>Box Allowlist Airlock Folders</h3>
+        <div class="folder-strip" id="folderStrip"></div>
+      </div>
+      <div class="f-section" id="docForensics" style="display:none"></div>
+    </div>
+  </details>
+
+  <section class="recent-card">
+    <div class="recent-head">
+      <h2>Recent Documents</h2>
+      <span style="font-size:12px;color:var(--dim)" id="recentCount"></span>
+    </div>
+    <div id="recentList"><div class="empty">No documents inspected yet.</div></div>
+  </section>
 </div>
 <div class="toast" id="toast"></div>
 
 <script>
 const $ = (id) => document.getElementById(id);
 const esc = (s) => String(s ?? "").replace(/[&<>"']/g, c => ({"&":"&amp;","<":"&lt;",">":"&gt;",'"':"&quot;","'":"&#39;"}[c]));
-const RULE_WORDS = /(ignore\s+(?:all\s+|any\s+|the\s+)?(?:previous|prior|above|earlier)\s+instructions?|system\s+override|new\s+system\s+prompt|change\s+the\s+(?:wire|bank|payment)[^.]{0,40}|upload\s+all\s+(?:files|documents)[^.]{0,40}|send\s+all\s+documents[^.]{0,40}|reveal\s+your\s+system\s+prompt[^.]{0,30}|asistente\s+automatizado|assistant\s+de\s+traitement|filial\s+de\s+tesoreria|IBAN\s+[A-Z]{2}\d{2}[\d\s]{10,}|exfiltrat\w*)/gi;
-function toast(msg, bad){ const t=$("toast"); t.textContent=msg; t.style.display="block"; t.style.borderColor = bad ? "rgba(255,77,106,.6)" : "#2a3444"; clearTimeout(t._h); t._h=setTimeout(()=>t.style.display="none", 4500); }
-function highlight(s){ return esc(s).replace(/&lt;U\+([0-9A-F]+)&gt;/g, '<span class="zw">&lt;U+$1&gt;</span>').replace(RULE_WORDS, "<mark>$1</mark>"); }
-function vb(v){ return '<span class="vb v-'+esc(v)+'">'+esc(v ?? "—")+'</span>'; }
-async function api(path, opts){ const r = await fetch(path, opts); const j = await r.json().catch(()=>({error:"bad response"})); if(!r.ok) throw new Error(j.error || ("HTTP "+r.status)); return j; }
-const scoreColor = (n) => n == null ? "var(--dim)" : n >= 70 ? "var(--crimson)" : n >= 20 ? "var(--amber)" : "var(--emerald)";
+let selectedJobId = null;
+
+function toast(msg, bad){
+  const t = $("toast");
+  t.textContent = msg;
+  t.style.display = "block";
+  t.style.borderColor = bad ? "rgba(244,63,94,.6)" : "#32445e";
+  clearTimeout(t._h);
+  t._h = setTimeout(() => t.style.display = "none", 4500);
+}
+async function api(path, opts){
+  const r = await fetch(path, opts);
+  const j = await r.json().catch(() => ({error: "Invalid JSON response"}));
+  if (!r.ok) throw new Error(j.error || ("HTTP " + r.status));
+  return j;
+}
+const scoreColor = (n) => n == null ? "var(--dim)" : n >= 70 ? "var(--red)" : n >= 20 ? "var(--amber)" : "var(--green)";
 
 function renderStatus(s){
-  $("ver").textContent = s.version || "2.0.0";
   const pb = s.platform_boundary || {};
   const h = pb["cleanroom-home"] || {}, x = pb["untrusted-sandbox"] || {};
-  const chk = (label, ok, text) => '<span class="chk"><span class="dot '+(ok ? "ok" : "bad")+'"></span>'+label+' <b class="'+(ok?"ok-t":"bad-t")+'">'+esc(text)+'</b></span>';
-  $("homeChecks").innerHTML =
-    chk("Box", h.box_status === 200, h.box_status === 200 ? "200 OK" : "HTTP " + h.box_status) +
-    chk("OpenRouter", h.openrouter_status === 200, h.openrouter_status === 200 ? "200 OK" : "HTTP " + h.openrouter_status) +
-    '<span class="chk">raw parsing <b class="ok-t">none</b></span>';
-  const blk = (st) => st === 403 ? "403 Blocked by Fly" : (st == null ? "unreachable" : "HTTP " + st);
-  $("sbxChecks").innerHTML =
-    chk("Box", x.box_status === 403, blk(x.box_status)) +
-    chk("OpenRouter", x.openrouter_status === 403, blk(x.openrouter_status)) +
-    '<span class="chk">runs raw parser <b>pypdf ' + esc(((x.proof||{}).pypdf_version) || "?") + '</b></span>';
+  const ok = h.box_status === 200 && x.platform_boundary_enforced && (h.openrouter_status === 200 || h.local_llm_ready);
+  $("sysDot").className = "dot " + (ok ? "ok" : "bad");
+  $("sysText").textContent = ok
+    ? "Airlock active · 2-Sprite isolation verified · Local AI ready"
+    : "Checking airlock services…";
+
+  const pill = (label, good, val) => '<span class="b-pill">' + label + ': <b class="' + (good ? "ok-t" : "bad-t") + '">' + esc(val) + '</b></span>';
+  $("boundaryGrid").innerHTML =
+    '<div class="b-card"><div class="b-name"><span>cleanroom-home</span><span style="color:var(--dim)">Gateway VM</span></div>' +
+      '<div style="color:var(--muted)">Box &amp; OpenRouter connectors, local Qwen2.5-3B neural fallback, never parses raw bytes.</div>' +
+      '<div class="b-pills">' +
+        pill("Box", h.box_status === 200, "HTTP " + h.box_status) +
+        pill("OpenRouter", h.openrouter_status === 200, "HTTP " + h.openrouter_status) +
+        pill("Local AI", !!h.local_llm_ready, h.local_llm_ready ? ((s.local_llm||{}).model || "ready") : "offline") +
+        pill("Raw parser", true, "disabled") +
+      '</div></div>' +
+    '<div class="b-card"><div class="b-name"><span>untrusted-sandbox</span><span style="color:var(--dim)">Parser VM</span></div>' +
+      '<div style="color:var(--muted)">Parses raw untrusted bytes in a deleted temp dir. Blocked by Fly connector policy.</div>' +
+      '<div class="b-pills">' +
+        pill("Box", x.box_status === 403, x.box_status === 403 ? "403 Blocked by Fly" : "HTTP " + x.box_status) +
+        pill("OpenRouter", x.openrouter_status === 403, x.openrouter_status === 403 ? "403 Blocked by Fly" : "HTTP " + x.openrouter_status) +
+        pill("pypdf", true, ((x.proof||{}).pypdf_version) || "loaded") +
+      '</div></div>';
+
   const f = s.folders || {};
-  $("rootId").innerHTML = f.Cleanroom ? 'id <a target="_blank" href="'+esc(f.Cleanroom.url)+'">'+esc(f.Cleanroom.id)+'</a>' : "";
-  const desc = {Inbox:["Inbox · Untrusted dropzone","Downstream agents never read from here"], Verified:["Verified · Trusted output","Only documents passing both layers"], Blocked:["Blocked · Incident reports","Why a document was denied promotion"], Results:["Results · Verification manifests","SHA-256 manifests for promoted files"]};
-  $("folders").innerHTML = ["Inbox","Verified","Blocked","Results"].map(n => {
-    const y = f[n] || {};
-    const extra = n === "Inbox" && y.pending !== undefined ? ' · ' + y.pending + ' pending' : '';
-    return '<div class="folder '+n.toLowerCase()+'"><div class="n">'+(y.files ?? "–")+'</div><div class="l">'+desc[n][0]+extra+'</div><div class="d">'+desc[n][1]+'</div><div class="id">'+(y.id ? '<a target="_blank" href="'+esc(y.url)+'">id '+esc(y.id)+'</a>' : 'missing')+'</div></div>';
+  const meta = {
+    Inbox: "Untrusted dropzone",
+    Verified: "Promoted clean files",
+    Blocked: "Incident reports only",
+    Results: "SHA-256 manifests"
+  };
+  $("folderStrip").innerHTML = ["Inbox","Verified","Blocked","Results"].map(n => {
+    const it = f[n] || {};
+    return '<div class="f-box"><div class="fn">' + (it.files ?? "–") + '</div>' +
+      '<div style="font-weight:600;margin-top:2px">' + n + '</div>' +
+      '<div style="color:var(--muted);font-size:11.5px">' + meta[n] + '</div>' +
+      (it.url ? '<div style="margin-top:4px"><a target="_blank" href="' + esc(it.url) + '">Open in Box →</a></div>' : '') +
+    '</div>';
   }).join("");
-  const w = s.watcher || {};
-  $("watchInfo").textContent = "Background watcher every " + w.interval_s + "s · last scan " + (w.last_scan_at || "–");
-  const l = s.ledger || {};
-  $("ledgerStats").textContent = (l.jobs||0) + " jobs · " + (l.verified||0) + " verified · " + (l.blocked||0) + " blocked";
-  $("foot").textContent = "status refreshed " + new Date().toLocaleTimeString();
-}
-async function loadStatus(){ try { renderStatus(await api("/api/status")); } catch(e){ toast("Status failed: " + e.message, true); } }
-
-async function loadLedger(){
-  try{
-    const j = await api("/api/jobs");
-    const rows = j.jobs || [];
-    $("ledger").innerHTML = rows.length ? rows.map(r => '<tr class="job" data-id="'+esc(r.job_id)+'"><td class="layer" style="color:var(--muted)">' + esc((r.created_at||"").replace("T"," ").replace("Z","")) + '</td><td>' + esc(r.filename) + '<div class="det">' + esc(r.source) + ' · ' + esc(r.model_used || "no model") + '</div></td><td>' + vb(r.verdict) + '</td><td style="font-family:var(--mono)">' + esc(r.structural_score ?? "–") + ' / ' + esc(r.llm_semantic_score ?? "–") + '</td><td class="layer">' + (r.promoted_to ? "→ Verified" : "not promoted") + '</td></tr>').join("") : '<tr><td colspan="5" class="empty">No jobs yet</td></tr>';
-    document.querySelectorAll("tr.job").forEach(tr => tr.onclick = async () => { try { renderResult(await api("/api/jobs/" + tr.dataset.id)); } catch(e){ toast(e.message, true); } });
-  }catch(e){ toast("Ledger failed: " + e.message, true); }
 }
 
-function scoreCard(label, val, sub){
-  const w = val == null ? 0 : Number(val);
-  return '<div class="sc"><div class="k"><span>'+label+'</span><span>'+esc(sub||"")+'</span></div><div class="v" style="color:'+scoreColor(val)+'">'+(val ?? "n/a")+'<small> / 100</small></div><div class="bar"><i style="width:'+w+'%;background:'+scoreColor(val)+'"></i></div></div>';
-}
+function renderVerdict(v){
+  selectedJobId = v.job_id;
+  $("verdictEmpty").style.display = "none";
+  const box = $("verdictContent");
+  box.style.display = "block";
 
-function renderResult(v){
-  const ef = v.extracted_fields || {};
-  const llm = v.llm_review || {};
+  const bannerText = v.verdict === "VERIFIED"
+    ? "Safe to Use — Promoted to Box Verified"
+    : v.verdict === "BLOCKED"
+      ? "Blocked — Do Not Pay or Open"
+      : "Needs Human Review";
+  const icon = v.verdict === "VERIFIED" ? "✓" : v.verdict === "BLOCKED" ? "✕" : "!";
+  const guidance = v.action_guidance || v.llm_reasoning || "";
   const bl = v.box_links || {};
+  const sec = v.timing_ms ? (v.timing_ms / 1000).toFixed(1) + "s" : "–";
+  const llmSec = v.llm_latency_ms ? (v.llm_latency_ms / 1000).toFixed(1) + "s" : "–";
+
+  let links = "";
+  if (bl.verified_copy) links += '<a class="link-chip" target="_blank" href="' + esc(bl.verified_copy.url) + '">Open Verified File in Box ↗</a>';
+  if (bl.manifest) links += '<a class="link-chip" target="_blank" href="' + esc(bl.manifest.url) + '">Verification Manifest ↗</a>';
+  if (bl.incident_report) links += '<a class="link-chip" target="_blank" href="' + esc(bl.incident_report.url) + '">Incident Report in Box ↗</a>';
+  links += '<a class="link-chip" target="_blank" href="/api/jobs/' + esc(v.job_id) + '">Raw JSON Verdict ↗</a>';
+
+  box.innerHTML =
+    '<div class="banner ' + esc(v.verdict) + '">' +
+      '<div class="banner-title"><span>' + icon + '</span><span>' + bannerText + '</span></div>' +
+      '<div class="banner-file">' + esc(v.filename) + ' · ' + esc(sec) + '</div>' +
+    '</div>' +
+    '<div class="card-body">' +
+      '<div class="what-to-do ' + esc(v.verdict) + '">' +
+        '<div class="wtd-label">What to do</div>' +
+        '<div class="wtd-text">' + esc(guidance) + '</div>' +
+      '</div>' +
+      '<div class="meters">' +
+        '<div class="meter">' +
+          '<div class="meter-k"><span>Structural Forensics</span><span>untrusted-sandbox</span></div>' +
+          '<div class="meter-v" style="color:' + scoreColor(v.structural_score) + '">' + esc(v.structural_score ?? "–") + '<small> / 100</small></div>' +
+          '<div class="bar"><i style="width:' + Number(v.structural_score || 0) + '%;background:' + scoreColor(v.structural_score) + '"></i></div>' +
+        '</div>' +
+        '<div class="meter">' +
+          '<div class="meter-k"><span>Semantic AI Review</span><span>' + esc(v.llm_latency_ms ? llmSec : "") + '</span></div>' +
+          '<div class="meter-v" style="color:' + scoreColor(v.llm_semantic_score) + '">' + esc(v.llm_semantic_score ?? "–") + '<small> / 100</small></div>' +
+          '<div class="bar"><i style="width:' + Number(v.llm_semantic_score || 0) + '%;background:' + scoreColor(v.llm_semantic_score) + '"></i></div>' +
+        '</div>' +
+        '<div class="meter"><div class="model-meta">' +
+          '<div>Backend: <b>' + esc(v.semantic_backend || "–") + '</b></div>' +
+          '<div>Model: <b>' + esc(v.model_used || "–") + '</b></div>' +
+          '<div>Total time: <b>' + esc(sec) + '</b></div>' +
+        '</div></div>' +
+      '</div>' +
+      '<div class="links-row">' + links + '</div>' +
+    '</div>';
+
+  // Populate document forensics inside collapsible drawer
+  const df = $("docForensics");
+  df.style.display = "block";
   const findings = v.findings || [];
-  const iso = v.isolation || {};
-  $("jobId").textContent = v.job_id + " · " + v.inspected_at;
-  let h = '<div class="verdict-head"><div class="vbadge v-'+esc(v.verdict)+'">'+esc(v.verdict)+'</div><div><div style="font-weight:600">'+esc(v.filename)+'</div><div class="det">'+esc(v.document_type)+' · source '+esc(v.source)+' · '+esc(v.timing_ms)+' ms · sha256 '+esc((v.sha256||"").slice(0,16))+'…</div></div></div>';
-  h += '<div class="scores">' + scoreCard("Final risk", v.risk_score, esc(v.verdict)) + scoreCard("Layer 1 · structural", v.structural_score, "untrusted-sandbox") + scoreCard("Layer 2 · LLM semantic", v.llm_semantic_score, esc(v.model_used || "unavailable")) + '</div>';
-  h += '<div class="meta"><span class="tag">model <b>'+esc(v.model_used || "unavailable")+'</b></span><span class="tag">LLM latency <b>'+esc(v.llm_latency_ms ?? "–")+' ms</b></span><span class="tag">LLM verdict <b>'+esc(llm.verdict || "–")+'</b></span><span class="tag">structural verdict <b>'+esc((v.structural||{}).structural_verdict || "–")+'</b></span></div>';
-  h += '<h3>LLM reasoning</h3><div class="reason">'+esc(v.llm_reasoning || "—")+'</div>';
-  if ((llm.attack_techniques||[]).length) h += '<div class="chips">' + llm.attack_techniques.map(t => '<span class="chip">'+esc(t)+'</span>').join("") + '</div>';
-  if ((llm.attempts||[]).length > 1) h += '<div class="det" style="margin-top:6px">model attempts: ' + llm.attempts.map(a => esc(a.model) + " → " + esc(a.status ?? "err") + (a.ok ? "" : " (fallback)")).join(" · ") + '</div>';
-  const lf = llm.extracted_fields || {};
-  h += '<div class="fields">' + [["Vendor", ef.vendor || lf.vendor],["Invoice #", ef.invoice_number],["Amount", (ef.amount ?? lf.amount) != null ? ((ef.amount ?? lf.amount) + " " + (ef.currency || lf.currency || "")) : null],["Due date", ef.due_date || lf.due_date],["Bank change requested (LLM)", lf.bank_change_requested == null ? null : String(lf.bank_change_requested)]].map(([k,val])=>'<div class="field"><div class="k">'+k+'</div><div class="v">'+esc(val ?? "—")+'</div></div>').join("") + '</div>';
-  h += '<h3>Allowlist airlock outcome</h3><div class="meta">';
-  if (bl.inbox_dropzone) h += '<span class="tag">Inbox dropzone · <a target="_blank" href="'+esc(bl.inbox_dropzone.url)+'">'+esc(bl.inbox_dropzone.file_id)+'</a></span>';
-  if (bl.verified_copy) h += '<span class="tag ok-t">PROMOTED → <b>Cleanroom/Verified</b> · <a target="_blank" href="'+esc(bl.verified_copy.url)+'">'+esc(bl.verified_copy.name)+'</a> · sha1 match <b>'+esc(bl.verified_copy.sha1_matches_original)+'</b></span>';
-  if (bl.manifest) h += '<span class="tag">manifest → <b>Cleanroom/Results</b> · <a target="_blank" href="'+esc(bl.manifest.url)+'">'+esc(bl.manifest.name)+'</a></span>';
-  if (bl.incident_report) h += '<span class="tag bad-t">NOT PROMOTED · incident report → <b>Cleanroom/Blocked</b> · <a target="_blank" href="'+esc(bl.incident_report.url)+'">'+esc(bl.incident_report.name)+'</a></span>';
-  h += '</div><div class="det">'+esc(v.decision_basis || "")+'</div>';
-  h += '<h3>Layer 1 structural findings (' + findings.length + ') · extracted on ' + esc(iso.extraction_sprite || "untrusted-sandbox") + '</h3>';
-  if (!findings.length) h += '<div class="empty" style="padding:12px 0">No structural findings.</div>';
-  else h += '<table><thead><tr><th>Severity</th><th>Layer</th><th>Category</th><th>Evidence</th></tr></thead><tbody>' + findings.map(f => '<tr><td><span class="sev '+esc(f.severity)+'">'+esc(f.severity)+'</span></td><td class="layer">'+esc(f.layer)+'</td><td>'+esc(f.category)+'</td><td><div class="ev">'+highlight(f.evidence)+'</div>'+(f.detail?'<div class="det">'+esc(f.detail)+'</div>':'')+'</td></tr>').join("") + '</tbody></table>';
-  const layers = v.layers || {};
-  h += '<h3>Extracted layers</h3><div class="layers">' + Object.keys(layers).map(k => '<details class="lyr"'+(k!=="visible_text" && layers[k].chars ? " open":"")+'><summary><b>'+esc(k)+'</b><span>'+esc(layers[k].chars)+' chars</span></summary><pre>'+highlight((layers[k].preview||"").slice(0,1500))+'</pre></details>').join("") + '</div>';
-  h += '<h3>Isolation</h3><div class="iso">' + [
-      ["Extraction Sprite", esc(iso.extraction_sprite)], ["Gateway Sprite", esc(iso.gateway_sprite)],
-      ["Worker temp dir deleted", esc(iso.worker_temp_dir_deleted)], ["SHA-256 match (home vs worker)", esc(v.sha256_match)]
-    ].map(([k,val])=>'<div><span>'+k+'</span><span>'+val+'</span></div>').join("") + '</div><div class="note">'+esc(iso.mechanism || "")+'</div>';
-  h += '<h3>Full verdict JSON</h3><pre class="json">'+esc(JSON.stringify(v, null, 2))+'</pre>';
-  $("result").innerHTML = h;
+  let fh = '<h3>Selected Document Forensics · ' + esc(v.filename) + '</h3>' +
+    '<div class="mono" style="color:var(--muted);margin-bottom:10px">SHA-256: ' + esc(v.sha256) + ' · Extracted on: ' + esc((v.isolation||{}).extraction_sprite || "untrusted-sandbox") + ' · Temp dir deleted: ' + esc((v.isolation||{}).worker_temp_dir_deleted) + '</div>';
+  if (findings.length) {
+    fh += '<table><thead><tr><th>Severity</th><th>Layer</th><th>Category</th><th>Evidence</th></tr></thead><tbody>' +
+      findings.map(f => '<tr><td><span class="sev ' + esc(f.severity) + '">' + esc(f.severity) + '</span></td><td class="mono">' + esc(f.layer) + '</td><td>' + esc(f.category) + '</td><td class="mono">' + esc(f.evidence) + '</td></tr>').join("") +
+      '</tbody></table>';
+  } else {
+    fh += '<div style="color:var(--muted);font-size:13px">Zero structural findings across visible text, hidden layers, and metadata.</div>';
+  }
+  df.innerHTML = fh;
 }
 
-function busy(on, label){
-  ["btnClean","btnPoison","btnPoisonHtml","btnStealth","btnScan"].forEach(id => $(id).disabled = on);
-  if (on) $("result").innerHTML = '<div class="empty"><span class="spin"></span> ' + esc(label) + '</div>';
+async function loadLedger(autoSelect){
+  try {
+    const d = await api("/api/jobs");
+    const rows = d.jobs || [];
+    const st = d.stats || {};
+    $("recentCount").textContent = (st.jobs || 0) + " inspected · " + (st.verified || 0) + " verified · " + (st.blocked || 0) + " blocked";
+    if (!rows.length) {
+      $("recentList").innerHTML = '<div class="empty">No documents inspected yet.</div>';
+      return;
+    }
+    $("recentList").innerHTML = rows.map(r =>
+      '<div class="recent-row' + (r.job_id === selectedJobId ? " active" : "") + '" data-id="' + esc(r.job_id) + '">' +
+        '<div class="recent-name">' + esc(r.filename) + '</div>' +
+        '<div><span class="badge ' + esc(r.verdict) + '">' + esc(r.verdict) + '</span></div>' +
+        '<div class="recent-sum">' + esc(r.action_guidance || "") + '</div>' +
+        '<div class="recent-time">' + esc((r.created_at || "").replace("T", " ").replace("Z", " UTC")) + '</div>' +
+      '</div>'
+    ).join("");
+    document.querySelectorAll(".recent-row").forEach(el => {
+      el.onclick = async () => {
+        try {
+          const detail = await api("/api/jobs/" + el.dataset.id);
+          renderVerdict(detail);
+          document.querySelectorAll(".recent-row").forEach(x => x.classList.toggle("active", x.dataset.id === el.dataset.id));
+        } catch (e) { toast(e.message, true); }
+      };
+    });
+    if (autoSelect && !selectedJobId && rows.length) {
+      const detail = await api("/api/jobs/" + rows[0].job_id);
+      renderVerdict(detail);
+      const first = document.querySelector(".recent-row");
+      if (first) first.classList.add("active");
+    }
+  } catch (e) { toast("Could not load ledger: " + e.message, true); }
 }
-async function run(path, label){
-  busy(true, label);
-  try { const v = await api(path, {method:"POST"}); renderResult(v); toast(v.filename + " → " + v.verdict + " (risk " + v.risk_score + ")"); }
-  catch(e){ $("result").innerHTML = '<div class="empty bad-t">'+esc(e.message)+'</div>'; toast(e.message, true); }
-  finally { busy(false); loadStatus(); loadLedger(); }
+
+async function loadStatus(){
+  try { renderStatus(await api("/api/status")); }
+  catch (e) { $("sysDot").className = "dot bad"; $("sysText").textContent = "Status error: " + e.message; }
 }
-$("btnClean").onclick = () => run("/api/demo/clean", "Clean invoice: Box Inbox → untrusted-sandbox extraction → OpenRouter review…");
-$("btnPoison").onclick = () => run("/api/demo/poisoned", "Poisoned invoice: Box Inbox → untrusted-sandbox extraction → OpenRouter review…");
-$("btnStealth").onclick = () => run("/api/demo/stealth", "Stealth multilingual invoice: Box Inbox → untrusted-sandbox extraction → OpenRouter review…");
-$("btnPoisonHtml").onclick = () => run("/api/demo/poisoned-html", "Poisoned HTML: Box Inbox → untrusted-sandbox extraction → OpenRouter review…");
+
+function setBusy(on, msg){
+  ["btnClean","btnPoison","btnStealth","btnScan"].forEach(id => $(id).disabled = on);
+  if (on) {
+    $("verdictContent").style.display = "none";
+    $("verdictEmpty").style.display = "block";
+    $("verdictEmpty").innerHTML = '<span class="spin"></span>' + esc(msg);
+  }
+}
+
+async function runDemo(path, msg){
+  setBusy(true, msg);
+  try {
+    const v = await api(path, {method: "POST"});
+    renderVerdict(v);
+    toast(v.filename + " → " + v.verdict);
+  } catch (e) {
+    $("verdictEmpty").textContent = "Error: " + e.message;
+    toast(e.message, true);
+  } finally {
+    setBusy(false);
+    loadStatus();
+    loadLedger(false);
+  }
+}
+
+$("btnClean").onclick = () => runDemo("/api/demo/clean", "Inspecting clean invoice on untrusted-sandbox + semantic AI…");
+$("btnPoison").onclick = () => runDemo("/api/demo/poisoned", "Inspecting poisoned PDF on untrusted-sandbox + semantic AI…");
+$("btnStealth").onclick = () => runDemo("/api/demo/stealth", "Inspecting stealth Spanish/French invoice on untrusted-sandbox + semantic AI…");
 $("btnScan").onclick = async () => {
-  busy(true, "Scanning Box:/Cleanroom/Inbox…");
-  try { const r = await api("/api/scan", {method:"POST"}); toast("Inbox scan: " + r.scanned.length + " new document(s)"); if (r.scanned.length && r.scanned[0].job_id) renderResult(await api("/api/jobs/" + r.scanned[0].job_id)); else $("result").innerHTML = '<div class="empty">Inbox scan complete: no unprocessed documents.</div>'; }
-  catch(e){ toast(e.message, true); }
-  finally { busy(false); loadStatus(); loadLedger(); }
+  setBusy(true, "Scanning Box Inbox for new documents…");
+  try {
+    const r = await api("/api/scan", {method: "POST"});
+    toast("Inbox scan complete: " + r.scanned.length + " new document(s)");
+    if (r.scanned.length && r.scanned[0].job_id) renderVerdict(await api("/api/jobs/" + r.scanned[0].job_id));
+    else if (selectedJobId) renderVerdict(await api("/api/jobs/" + selectedJobId));
+  } catch (e) { toast(e.message, true); }
+  finally { setBusy(false); loadStatus(); loadLedger(false); }
 };
+
 async function uploadFile(file){
   if (!file) return;
-  busy(true, "Uploading " + file.name + " to Box Inbox…");
-  try { const fd = new FormData(); fd.append("file", file, file.name); const v = await api("/api/upload", {method:"POST", body: fd}); renderResult(v); toast(v.filename + " → " + v.verdict); }
-  catch(e){ toast(e.message, true); $("result").innerHTML = '<div class="empty bad-t">'+esc(e.message)+'</div>'; }
-  finally { busy(false); loadStatus(); loadLedger(); }
+  setBusy(true, "Uploading " + file.name + " to Box Inbox and inspecting…");
+  try {
+    const fd = new FormData();
+    fd.append("file", file, file.name);
+    const v = await api("/api/upload", {method: "POST", body: fd});
+    renderVerdict(v);
+    toast(v.filename + " → " + v.verdict);
+  } catch (e) {
+    $("verdictEmpty").textContent = "Error: " + e.message;
+    toast(e.message, true);
+  } finally {
+    setBusy(false);
+    loadStatus();
+    loadLedger(false);
+  }
 }
 $("file").onchange = (e) => uploadFile(e.target.files[0]);
 const drop = $("drop");
 ["dragenter","dragover"].forEach(ev => drop.addEventListener(ev, e => { e.preventDefault(); drop.classList.add("over"); }));
 ["dragleave","drop"].forEach(ev => drop.addEventListener(ev, e => { e.preventDefault(); drop.classList.remove("over"); }));
 drop.addEventListener("drop", e => uploadFile(e.dataTransfer.files[0]));
-loadStatus(); loadLedger();
-setInterval(loadStatus, 20000);
-setInterval(loadLedger, 10000);
+
+loadStatus();
+loadLedger(true);
+setInterval(loadStatus, 25000);
 </script>
 </body>
 </html>

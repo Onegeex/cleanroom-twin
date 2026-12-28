@@ -1,5 +1,5 @@
 #!/usr/bin/env python3
-"""Cleanroom Twin v2 - untrusted parser worker.
+"""Cleanroom Twin v2.2 - untrusted parser worker (with isolated OCR).
 
 Runs on the Fly.io Sprite untrusted-sandbox. That Sprite's name does not start
 with cleanroom-, so Fly's connector access policy denies it every connector
@@ -29,13 +29,14 @@ APP_DIR = os.path.dirname(os.path.abspath(__file__))
 sys.path.insert(0, APP_DIR)
 sys.path.insert(0, os.path.join(APP_DIR, "vendor"))
 import engine  # noqa: E402
+import ocr  # noqa: E402
 
 PORT = int(os.environ.get("PORT", "8080"))
 KEY_FILE = os.environ.get("WORKER_KEY_FILE", os.path.join(APP_DIR, ".worker-key"))
 MAX_BYTES = 25 * 1024 * 1024
 BOX_PROBE = "http://sprite.internal/v1/gateway/box/byP98erZpELnXYUWknHazA/2.0/users/me"
 OPENROUTER_PROBE = "http://sprite.internal/v1/gateway/openrouter/GiMIhll46IqRy2qug3gzBQ/v1/models"
-VERSION = "2.0.0"
+VERSION = "2.2.0"
 
 
 def worker_key():
@@ -88,6 +89,8 @@ def isolation_proof():
         "connector_visibility": connectors,
         "env_variable_names": sorted(os.environ.keys()),
         "pypdf_version": _pypdf_version(),
+        "ocr": {"tesseract": ocr.tesseract_version(), "tools": ocr.available(), "languages": ocr.OCR_LANGS,
+                "location": "untrusted-sandbox only (inside the per-job temp dir)"},
     }
 
 

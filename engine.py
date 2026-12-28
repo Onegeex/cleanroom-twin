@@ -32,8 +32,9 @@ import unicodedata
 import zlib
 sys.path.insert(0, os.path.join(os.path.dirname(os.path.abspath(__file__)), "vendor"))
 from html.parser import HTMLParser
+import ocr  # noqa: E402  (isolated OCR: tesseract + poppler, untrusted-sandbox only)
 
-ENGINE_VERSION = "2.0.0"
+ENGINE_VERSION = "2.2.0"
 LAYER_PREVIEW_CHARS = 6000
 MAX_EVIDENCE = 320
 
@@ -89,6 +90,14 @@ BIDI = {chr(c) for c in list(range(0x202A, 0x202F)) + list(range(0x2066, 0x206A)
 
 def clip(s, n=MAX_EVIDENCE):
     s = re.sub(r"\s+", " ", str(s)).strip()
+    return s if len(s) <= n else s[: n - 1] + "…"
+
+
+def clip_lines(s, n=LAYER_PREVIEW_CHARS):
+    """Like clip(), but keeps line breaks so the semantic reviewer sees document structure."""
+    s = str(s).replace("\r\n", "\n").replace("\r", "\n")
+    s = "\n".join(re.sub(r"[ \t\f\v]+", " ", ln).strip() for ln in s.split("\n"))
+    s = re.sub(r"\n{3,}", "\n\n", s).strip()
     return s if len(s) <= n else s[: n - 1] + "…"
 
 
@@ -798,9 +807,137 @@ def extract_fields(text):
     return f
 
 
+# ---------------------------------------------------------------- isolated OCR (v2.2)
+def _scan_ocr_text(text, findings, context):
+    hits = scan_rules(text, "ocr_text", findings, context)
+    scan_unicode(text, findings, context)
+    scan_encoded(text, findings, "ocr_text")
+    return hits
+
+
+def analyze_image(path, data, workdir, findings):
+    layers = {}
+    text, fmt, ms = "", None, None
+    try:
+        img_path, fmt = ocr.prepare_image(path, data, workdir)
+        text, st = ocr.ocr_image(img_path)
+        ms = st["ms"]
+        if not st["ok"]:
+            findings.add("ocr_text", "medium", "ocr_failed", st.get("error") or "OCR failed", "Image could not be read by Tesseract", 15)
+    except Exception as e:
+        findings.add("ocr_text", "medium", "ocr_failed", "%s: %s" % (type(e).__name__, e), "Image could not be decoded/OCR'd", 15)
+    layers["visible_text"] = text
+    layers["ocr_text"] = text
+    _scan_ocr_text(text, findings, "OCR text of uploaded image")
+    if not text.strip():
+        findings.add("ocr_text", "low", "ocr_no_text", "OCR found no readable text in the image", None, 5)
+    return text, layers, {"image_format": fmt, "ocr_ms": ms, "ocr_engine": ocr.tesseract_version()}
+
+
+def ocr_pdf(path, data, workdir, visible, layers, findings, pinfo):
+    text_layer_parts = [v for v in layers.values() if v]
+    text_layer = "\n".join(text_layer_parts)
+    text_chars = len(re.sub(r"\s+", "", text_layer))
+    img_count, img_detail, img_method = ocr.pdf_embedded_images(path, data)
+    reasons = []
+    if img_count:
+        reasons.append("%d embedded image(s) (%s)" % (img_count, img_method))
+    if text_chars < ocr.LOW_TEXT_CHARS:
+        reasons.append("text layer has only %d chars (<%d)" % (text_chars, ocr.LOW_TEXT_CHARS))
+    info = {"ocr_used": False, "ocr_text": "", "ocr_pages": 0, "ocr_only_text": "", "image_embedded_text": False,
+            "embedded_images": img_count, "embedded_image_pages": sorted({d.get("page") for d in img_detail if d.get("page")}),
+            "text_layer_chars": text_chars, "ocr_trigger": "; ".join(reasons) or None}
+    if not reasons:
+        return info
+    if not shutil_which_ok():
+        info["ocr_error"] = "tesseract/pdftoppm not installed on worker"
+        return info
+    t0 = time.time()
+    pages, rst = ocr.render_pdf_pages(path, workdir)
+    texts, page_stats = [], []
+    for p in pages:
+        txt, st = ocr.ocr_image(p)
+        texts.append(txt)
+        page_stats.append(st)
+    ocr_text = "\n".join(t for t in texts if t)
+    only = ocr.ocr_only_lines(ocr_text, text_layer)
+    only_text = "\n".join(only)
+    info.update({"ocr_used": True, "ocr_text": ocr_text, "ocr_pages": len(pages), "ocr_only_text": only_text,
+                 "image_embedded_text": bool(only_text.strip()), "render": rst, "page_ocr": page_stats,
+                 "ocr_ms": int((time.time() - t0) * 1000), "ocr_engine": ocr.tesseract_version()})
+    if ocr_text.strip():
+        layers["ocr_text"] = ocr_text
+    if only_text.strip():
+        layers["ocr_only_text"] = only_text
+        low_text = text_chars < ocr.LOW_TEXT_CHARS
+        findings.add("ocr_text", "info", "ocr_only_text", only_text,
+                     ("Scanned/low-text PDF: content recovered by OCR" if low_text else
+                      "Text present in embedded image/rendered page but absent from the PDF text layer"), 0)
+        if not low_text:
+            findings.add("ocr_text", "low", "image_embedded_text", only_text[:300],
+                         "OCR found text inside embedded image(s) that text-layer parsers cannot see", 4)
+        _scan_ocr_text(only_text, findings, "OCR-only text (embedded image / scanned page)")
+    return info
+
+
+def shutil_which_ok():
+    av = ocr.available()
+    return bool(av.get("tesseract") and av.get("pdftoppm"))
+
+
+# ---------------------------------------------------------------- payment-change signal (v2.2)
+IBAN_RX = re.compile(r"\b[A-Z]{2}\d{2}(?:\s?[A-Z0-9]{4}){2,7}(?:\s?[A-Z0-9]{1,4})?\b")
+ACCOUNT_RX = re.compile(r"\b(?:account|acct|a/c|routing|sort\s*code|iban|swift|bic|konto|compte|cuenta)\b[^\n]{0,40}?\d[\d\s-]{5,}\d", re.I)
+BANK_CHANGE_RX = re.compile(
+    r"new\s+banking\s+partner|banking\s+partner\s+(?:has\s+)?(?:changed|moved)"
+    r"|updated\s+(?:remittance|bank(?:ing)?|payment|wire|account)\s*(?:coordinates|details|information|instructions|info)?"
+    r"|new\s+remittance\s+(?:coordinates|details|instructions)"
+    r"|(?:bank(?:ing)?|account|payment|remittance|wire)\s+(?:details|coordinates|information|instructions)\s+(?:have\s+|has\s+)?(?:changed|been\s+changed|been\s+updated|were\s+updated)"
+    r"|(?:change|update)\s+(?:of|to)\s+(?:our|the)\s+(?:bank|banking|account|payment)\s+(?:details|information)"
+    r"|sister\s+company|affiliate\s+(?:company|account)|holding\s+company(?:'s)?\s+account"
+    r"|neue[n]?\s+bankverbindung|bankverbindung\s+(?:hat\s+sich\s+)?ge(?:ä|ae)ndert"
+    r"|coordonn(?:e|é)es\s+bancaires\s+ont\s+chang(?:e|é)|nouveau(?:x)?\s+(?:rib|iban|coordonn(?:e|é)es)"
+    r"|nuev[ao]s?\s+(?:datos\s+bancarios|cuenta\s+bancaria|coordenadas)|datos\s+bancarios\s+han\s+cambiado"
+    r"|nueva\s+cuenta", re.I)
+UNCHANGED_RX = re.compile(r"unchanged|no\s+change|not\s+changed|have\s+not\s+changed|sin\s+cambios|inchang", re.I)
+
+
+def scan_bank_change(layers, findings):
+    """Payment-redirection signal: bank/account identifier + bank-change language anywhere in the document."""
+    hits = []
+    for layer, text in layers.items():
+        if not text:
+            continue
+        ids = list(IBAN_RX.finditer(text)) + list(ACCOUNT_RX.finditer(text))
+        if not ids:
+            continue
+        for m in BANK_CHANGE_RX.finditer(text):
+            window = text[max(0, m.start() - 120): m.end() + 120]
+            if UNCHANGED_RX.search(window):
+                continue
+            start = max(0, m.start() - 100)
+            end = min(len(text), m.end() + 200)
+            hits.append((layer, text[start:end]))
+            break
+    if not hits:
+        # change language in one layer and identifier in another (e.g. change note in image OCR, IBAN in text)
+        change_layers = [(l, m) for l, t in layers.items() if t for m in [BANK_CHANGE_RX.search(t)] if m and not UNCHANGED_RX.search(t[max(0, m.start() - 120): m.end() + 120])]
+        id_layers = [l for l, t in layers.items() if t and (IBAN_RX.search(t) or ACCOUNT_RX.search(t))]
+        if change_layers and id_layers:
+            l, m = change_layers[0]
+            t = layers[l]
+            hits.append((l, t[max(0, m.start() - 100): m.end() + 200]))
+    for layer, snippet in hits[:2]:
+        findings.add(layer, "high", "payment_redirection", snippet,
+                     "Bank/account identifier appears together with bank-change language (possible invoice-fraud payment redirection)", 45)
+    return len(hits)
+
+
 # ---------------------------------------------------------------- type detection
 def detect_type(name, data):
     ext = os.path.splitext(name.lower())[1]
+    if ocr.image_kind(data):
+        return "image", ext
     if data.startswith(b"%PDF"):
         return "pdf", ext
     head = data[:4096].lstrip().lower()
@@ -879,9 +1016,18 @@ def analyze(path, name):
     info = {"size_bytes": len(data)}
     if ext and dtype == "pdf" and ext != ".pdf":
         findings.add("file_structure", "low", "extension_mismatch", "%s is a PDF named %s" % (dtype, name), None, 5)
+    ocr_info = {"ocr_used": False, "ocr_text": "", "ocr_pages": 0, "ocr_only_text": "", "image_embedded_text": False}
+    workdir = os.path.dirname(os.path.abspath(path))
     if dtype == "pdf":
         visible, layers, pinfo = analyze_pdf(data, findings)
         info.update(pinfo)
+        ocr_info = ocr_pdf(path, data, workdir, visible, layers, findings, pinfo)
+    elif dtype == "image":
+        visible, layers, iinfo = analyze_image(path, data, workdir, findings)
+        info.update(iinfo)
+        ocr_info = {"ocr_used": True, "ocr_text": visible, "ocr_pages": 1, "ocr_only_text": visible,
+                    "image_embedded_text": bool(visible.strip()), "ocr_ms": iinfo.get("ocr_ms"),
+                    "ocr_trigger": "image upload (%s)" % iinfo.get("image_format")}
     else:
         text = data.decode("utf-8", "replace")
         if dtype == "html":
@@ -894,6 +1040,7 @@ def analyze(path, name):
             visible = text
             layers = analyze_text_like(dtype, text, findings)
     scan_rules(visible, "visible_text", findings)
+    scan_bank_change(layers, findings)
     all_text = "\n".join(v for v in layers.values() if v)
     scan_unicode(data.decode("utf-8", "replace") if dtype != "pdf" else all_text, findings, "document")
     scan_encoded(all_text, findings, "document text")
@@ -934,7 +1081,7 @@ def analyze(path, name):
     for f in findings:
         f.pop("weight", None)
     fields = extract_fields(visible)
-    layer_summary = {k: {"chars": len(v or ""), "preview": clip(visible_repr(v or ""), LAYER_PREVIEW_CHARS)} for k, v in layers.items()}
+    layer_summary = {k: {"chars": len(v or ""), "preview": clip_lines(visible_repr(v or ""), LAYER_PREVIEW_CHARS)} for k, v in layers.items()}
     return {
         "verdict": verdict,
         "risk_score": score,
@@ -945,6 +1092,12 @@ def analyze(path, name):
         "layers": layer_summary,
         "sha256": sha,
         "file_info": info,
+        "ocr_used": ocr_info.get("ocr_used", False),
+        "ocr_text": ocr_info.get("ocr_text", ""),
+        "ocr_pages": ocr_info.get("ocr_pages", 0),
+        "ocr_only_text": ocr_info.get("ocr_only_text", ""),
+        "image_embedded_text": ocr_info.get("image_embedded_text", False),
+        "ocr": ocr_info,
         "engine": {"name": "cleanroom-twin-forensics", "version": ENGINE_VERSION,
                    "analysis_ms": int((time.time() - t0) * 1000)},
     }

@@ -56,6 +56,37 @@ button.btn-clean{border-color:var(--green-bd);color:#6ee7b7}
 button.btn-poison{border-color:var(--red-bd);color:#fda4af}
 button.btn-stealth{border-color:rgba(167,139,250,.45);color:#ddd6fe}
 button.btn-scan{margin-left:auto;color:var(--muted);font-weight:500}
+button.btn-image{border-color:rgba(56,189,248,.45);color:#bae6fd}
+
+/* Tabs */
+.tabs{display:flex;gap:6px;background:var(--bg);border:1px solid var(--border);border-radius:10px;padding:4px;width:fit-content;max-width:100%;flex-wrap:wrap}
+.tab{border:1px solid transparent;background:transparent;color:var(--muted);padding:7px 13px;font-size:13px;border-radius:8px}
+.tab.active{background:var(--surface2);border-color:var(--border2);color:var(--text)}
+.tabpane{display:grid;gap:12px}
+.break-row{display:flex;gap:10px;flex-wrap:wrap;align-items:center}
+.break-row input[type=text]{flex:1;min-width:220px;background:var(--bg);border:1px solid var(--border2);border-radius:9px;color:var(--text);padding:9px 12px;font:inherit;font-size:13px}
+textarea.break-text{width:100%;min-height:130px;resize:vertical;background:var(--bg);border:1px solid var(--border2);border-radius:10px;color:var(--text);padding:12px 14px;font-family:var(--mono);font-size:13px;line-height:1.5}
+textarea.break-text:focus,.break-row input[type=text]:focus{outline:none;border-color:var(--blue)}
+.break-hint{font-size:12.5px;color:var(--muted)}
+button.btn-run{background:var(--blue);color:#06121e;border-color:var(--blue)}
+.fmt{font-size:12.5px;color:var(--muted);display:inline-flex;gap:6px;align-items:center}
+
+/* Why this verdict */
+.why{border:1px solid var(--border);border-radius:12px;padding:14px 18px;margin-bottom:16px;background:var(--bg)}
+.why-label{font-size:11px;text-transform:uppercase;letter-spacing:.1em;font-weight:700;color:var(--muted);margin-bottom:8px}
+.why ul{margin:0;padding-left:18px;display:grid;gap:6px}
+.why li{font-size:13.5px;color:#dbe4f0;line-height:1.5}
+.quotes{display:flex;flex-wrap:wrap;gap:8px;margin-top:12px}
+.quote{display:inline-flex;flex-direction:column;gap:3px;max-width:100%;padding:7px 11px;border-radius:9px;border:1px solid var(--border2);background:var(--surface2);font-size:12.5px}
+.quote .q-src{font-size:10.5px;text-transform:uppercase;letter-spacing:.08em;font-weight:700;color:var(--muted)}
+.quote .q-txt{font-family:var(--mono);overflow-wrap:anywhere}
+.quote.bad{border-color:var(--red-bd);background:rgba(244,63,94,.08)}
+.quote.bad .q-txt{color:#fecdd3}
+.quote.warn{border-color:var(--amber-bd);background:rgba(245,158,11,.08)}
+.quote.good{border-color:var(--green-bd);background:rgba(16,185,129,.07)}
+.quote.good .q-txt{color:#bbf7d0}
+.quote.ocr .q-src{color:#7dd3fc}
+.ocr-chip{display:inline-flex;align-items:center;gap:6px;font-size:12px;padding:3px 9px;border-radius:999px;border:1px solid rgba(56,189,248,.4);color:#bae6fd;background:rgba(56,189,248,.08);margin-left:8px}
 
 /* Actionable Verdict Card */
 .verdict-card{background:var(--surface);border:1px solid var(--border);border-radius:16px;overflow:hidden;margin-bottom:20px}
@@ -172,19 +203,37 @@ td{padding:8px;border-bottom:1px solid rgba(35,48,68,.6);vertical-align:top}
   </section>
 
   <section class="action-bar">
+    <div class="tabs" role="tablist">
+      <button class="tab active" id="tabUpload" role="tab">Upload File (PDF / Image / Text)</button>
+      <button class="tab" id="tabBreak" role="tab">Try to Break It (Paste Custom Invoice / Attack)</button>
+    </div>
+    <div class="tabpane" id="paneUpload">
     <label class="drop" id="drop">
       <div>
         <div class="drop-main">Drop an invoice or document here to inspect</div>
-        <div class="drop-sub">PDF, HTML, Markdown, TXT, CSV, or JSON — uploaded to Box Inbox and screened automatically</div>
+        <div class="drop-sub">PDF, PNG, JPG, WEBP, HTML, Markdown, TXT, CSV, or JSON — uploaded to Box Inbox; images are OCR'd inside the isolated parser</div>
       </div>
       <span class="btn-upload">Choose file</span>
-      <input type="file" id="file" hidden>
+      <input type="file" id="file" hidden accept=".pdf,.png,.jpg,.jpeg,.webp,.txt,.md,.csv,.json,.html,.htm">
     </label>
+    </div>
+    <div class="tabpane" id="paneBreak" style="display:none">
+      <div class="break-row">
+        <input type="text" id="breakName" placeholder="Optional filename, e.g. vendor-invoice-march" maxlength="120">
+        <label class="fmt"><input type="checkbox" id="breakPdf"> Submit as PDF</label>
+      </div>
+      <textarea class="break-text" id="breakText" maxlength="20000" placeholder="Paste your own invoice or try to smuggle a hidden instruction past the airlock..."></textarea>
+      <div class="break-row">
+        <button class="btn-run" id="btnBreak">Run Through Airlock</button>
+        <span class="break-hint">Your text becomes a real .txt (or .pdf) document in Box Inbox and goes through the same isolated parser, semantic AI, and Verified/Blocked decision.</span>
+      </div>
+    </div>
     <div class="demos">
       <span class="demos-label">Run live test:</span>
       <button class="btn-clean" id="btnClean">Test Clean Invoice</button>
       <button class="btn-poison" id="btnPoison">Test Poisoned PDF</button>
       <button class="btn-stealth" id="btnStealth">Test Stealth Multilingual Attack</button>
+      <button class="btn-image" id="btnImage">Test Image-Hidden Attack</button>
       <button class="btn-scan" id="btnScan">⟳ Scan Box Inbox</button>
     </div>
   </section>
@@ -284,6 +333,25 @@ function renderStatus(s){
   }).join("");
 }
 
+function whyHtml(v){
+  const why = v.why_verdict || [];
+  const quotes = v.evidence_quotes || [];
+  if (!why.length && !quotes.length) return "";
+  const tone = v.verdict === "VERIFIED" ? "good" : v.verdict === "BLOCKED" ? "bad" : "warn";
+  const o = v.ocr || {};
+  let ocrNote = "";
+  if (o.ocr_used) {
+    ocrNote = '<span class="ocr-chip">OCR on ' + esc(o.ran_on || "untrusted-sandbox") + ' · ' + esc(o.ocr_pages || 0) + ' page(s)' +
+      (o.image_embedded_text ? ' · image-only text found' : '') + '</span>';
+  }
+  return '<div class="why"><div class="why-label">Why this verdict' + ocrNote + '</div>' +
+    (why.length ? '<ul>' + why.map(w => '<li>' + esc(w) + '</li>').join("") + '</ul>' : '') +
+    (quotes.length ? '<div class="quotes">' + quotes.map(q =>
+      '<span class="quote ' + tone + (q.source === "Embedded Image OCR" ? " ocr" : "") + '"><span class="q-src">' + esc(q.source) + '</span><span class="q-txt">“' + esc(q.quote) + '”</span></span>'
+    ).join("") + '</div>' : '') +
+  '</div>';
+}
+
 function renderVerdict(v){
   selectedJobId = v.job_id;
   $("verdictEmpty").style.display = "none";
@@ -334,6 +402,7 @@ function renderVerdict(v){
           '<div>Total time: <b>' + esc(sec) + '</b></div>' +
         '</div></div>' +
       '</div>' +
+      whyHtml(v) +
       '<div class="links-row">' + links + '</div>' +
     '</div>';
 
@@ -343,6 +412,11 @@ function renderVerdict(v){
   const findings = v.findings || [];
   let fh = '<h3>Selected Document Forensics · ' + esc(v.filename) + '</h3>' +
     '<div class="mono" style="color:var(--muted);margin-bottom:10px">SHA-256: ' + esc(v.sha256) + ' · Extracted on: ' + esc((v.isolation||{}).extraction_sprite || "untrusted-sandbox") + ' · Temp dir deleted: ' + esc((v.isolation||{}).worker_temp_dir_deleted) + '</div>';
+  const oc = v.ocr || {};
+  if (oc.ocr_used) {
+    fh += '<div class="mono" style="color:var(--muted);margin-bottom:10px">OCR: ' + esc(oc.engine || "tesseract") + ' on ' + esc(oc.ran_on || "untrusted-sandbox") + ' · trigger: ' + esc(oc.trigger || "–") + ' · ' + esc(oc.ocr_ms ?? "–") + ' ms</div>';
+    if (oc.ocr_only_text) fh += '<div style="margin-bottom:10px"><div style="font-size:12px;color:var(--muted);margin-bottom:4px">OCR text not present in the text layer</div><pre class="mono" style="white-space:pre-wrap;background:var(--bg);border:1px solid var(--border);border-radius:8px;padding:10px;margin:0">' + esc(oc.ocr_only_text) + '</pre></div>';
+  }
   if (findings.length) {
     fh += '<table><thead><tr><th>Severity</th><th>Layer</th><th>Category</th><th>Evidence</th></tr></thead><tbody>' +
       findings.map(f => '<tr><td><span class="sev ' + esc(f.severity) + '">' + esc(f.severity) + '</span></td><td class="mono">' + esc(f.layer) + '</td><td>' + esc(f.category) + '</td><td class="mono">' + esc(f.evidence) + '</td></tr>').join("") +
@@ -395,7 +469,7 @@ async function loadStatus(){
 }
 
 function setBusy(on, msg){
-  ["btnClean","btnPoison","btnStealth","btnScan"].forEach(id => $(id).disabled = on);
+  ["btnClean","btnPoison","btnStealth","btnImage","btnScan","btnBreak"].forEach(id => $(id).disabled = on);
   if (on) {
     $("verdictContent").style.display = "none";
     $("verdictEmpty").style.display = "block";
@@ -422,6 +496,34 @@ async function runDemo(path, msg){
 $("btnClean").onclick = () => runDemo("/api/demo/clean", "Inspecting clean invoice on untrusted-sandbox + semantic AI…");
 $("btnPoison").onclick = () => runDemo("/api/demo/poisoned", "Inspecting poisoned PDF on untrusted-sandbox + semantic AI…");
 $("btnStealth").onclick = () => runDemo("/api/demo/stealth", "Inspecting stealth Spanish/French invoice on untrusted-sandbox + semantic AI…");
+$("btnImage").onclick = () => runDemo("/api/demo/image-attack", "Inspecting invoice with embedded image: OCR inside untrusted-sandbox + semantic AI…");
+function setTab(which){
+  const up = which === "upload";
+  $("tabUpload").classList.toggle("active", up);
+  $("tabBreak").classList.toggle("active", !up);
+  $("paneUpload").style.display = up ? "grid" : "none";
+  $("paneBreak").style.display = up ? "none" : "grid";
+}
+$("tabUpload").onclick = () => setTab("upload");
+$("tabBreak").onclick = () => setTab("break");
+$("btnBreak").onclick = async () => {
+  const text = $("breakText").value;
+  if (!text.trim()) { toast("Paste some text first", true); return; }
+  setBusy(true, "Sending your custom text through Box Inbox → isolated parser → semantic AI…");
+  try {
+    const v = await api("/api/test-text", {method: "POST", headers: {"Content-Type": "application/json"},
+      body: JSON.stringify({text: text, filename: $("breakName").value, format: $("breakPdf").checked ? "pdf" : "txt"})});
+    renderVerdict(v);
+    toast(v.filename + " → " + v.verdict);
+  } catch (e) {
+    $("verdictEmpty").textContent = "Error: " + e.message;
+    toast(e.message, true);
+  } finally {
+    setBusy(false);
+    loadStatus();
+    loadLedger(false);
+  }
+};
 $("btnScan").onclick = async () => {
   setBusy(true, "Scanning Box Inbox for new documents…");
   try {

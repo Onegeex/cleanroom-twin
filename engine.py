@@ -33,7 +33,8 @@ import zlib
 sys.path.insert(0, os.path.join(os.path.dirname(os.path.abspath(__file__)), "vendor"))
 from html.parser import HTMLParser
 
-ENGINE_VERSION = "1.0.0"
+ENGINE_VERSION = "2.0.0"
+LAYER_PREVIEW_CHARS = 6000
 MAX_EVIDENCE = 320
 
 # ---------------------------------------------------------------- rules
@@ -933,7 +934,7 @@ def analyze(path, name):
     for f in findings:
         f.pop("weight", None)
     fields = extract_fields(visible)
-    layer_summary = {k: {"chars": len(v or ""), "preview": clip(visible_repr(v or ""), 600)} for k, v in layers.items()}
+    layer_summary = {k: {"chars": len(v or ""), "preview": clip(visible_repr(v or ""), LAYER_PREVIEW_CHARS)} for k, v in layers.items()}
     return {
         "verdict": verdict,
         "risk_score": score,

@@ -3,7 +3,7 @@
 <head>
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width, initial-scale=1">
-<title>Cleanroom Twin · Document Quarantine Console</title>
+<title>Cleanroom Twin v2 · Allowlist Airlock</title>
 <style>
 :root{
   --bg:#07090d; --panel:#0d1117; --panel2:#11161f; --line:#1e2633; --line2:#2a3444;
@@ -11,7 +11,7 @@
   --emerald:#2fd68a; --emerald-bg:rgba(47,214,138,.10);
   --amber:#f5b942; --amber-bg:rgba(245,185,66,.10);
   --crimson:#ff4d6a; --crimson-bg:rgba(255,77,106,.10);
-  --cyan:#4cc9f0;
+  --cyan:#4cc9f0; --violet:#a78bfa;
   --mono:"JetBrains Mono","SF Mono",ui-monospace,Menlo,Consolas,monospace;
   --sans:Inter,ui-sans-serif,system-ui,-apple-system,"Segoe UI",Roboto,sans-serif;
 }
@@ -19,35 +19,42 @@
 html,body{margin:0;background:var(--bg);color:var(--text);font-family:var(--sans);font-size:14px}
 body{background-image:radial-gradient(1200px 500px at 80% -10%,rgba(76,201,240,.06),transparent 60%),radial-gradient(900px 400px at 0% 0%,rgba(47,214,138,.05),transparent 60%)}
 a{color:var(--cyan);text-decoration:none} a:hover{text-decoration:underline}
-.wrap{max-width:1380px;margin:0 auto;padding:22px 26px 60px}
-header{display:flex;align-items:center;justify-content:space-between;gap:16px;padding-bottom:18px;border-bottom:1px solid var(--line)}
+.wrap{max-width:1400px;margin:0 auto;padding:22px 26px 60px}
+header{display:flex;align-items:center;justify-content:space-between;gap:16px;padding-bottom:16px;border-bottom:1px solid var(--line)}
 .brand{display:flex;align-items:center;gap:14px}
 .logo{width:38px;height:38px;border:1px solid var(--line2);border-radius:9px;display:grid;place-items:center;background:linear-gradient(160deg,#121925,#0a0e14)}
 .logo svg{width:22px;height:22px}
-h1{font-size:18px;margin:0;letter-spacing:.2px;font-weight:650}
+h1{font-size:18px;margin:0;font-weight:650}
+h1 small{font-family:var(--mono);font-size:11px;color:var(--cyan);border:1px solid rgba(76,201,240,.35);border-radius:5px;padding:1px 6px;margin-left:6px;vertical-align:2px}
 .sub{color:var(--muted);font-size:12px;margin-top:3px;font-family:var(--mono)}
-.badges{display:flex;gap:8px;flex-wrap:wrap;justify-content:flex-end}
-.pill{display:inline-flex;align-items:center;gap:7px;border:1px solid var(--line2);border-radius:999px;padding:5px 11px;font-size:12px;font-family:var(--mono);color:var(--muted);background:var(--panel)}
-.dot{width:8px;height:8px;border-radius:50%;background:var(--dim);box-shadow:0 0 0 3px rgba(255,255,255,.02)}
-.dot.ok{background:var(--emerald);box-shadow:0 0 10px rgba(47,214,138,.7)}
-.dot.bad{background:var(--crimson);box-shadow:0 0 10px rgba(255,77,106,.7)}
-.dot.warn{background:var(--amber)}
+.boundary{display:grid;grid-template-columns:1fr auto 1fr;gap:12px;align-items:stretch;margin-top:16px}
+@media (max-width:980px){.boundary{grid-template-columns:1fr}}
+.node{border:1px solid var(--line);border-radius:12px;background:linear-gradient(180deg,var(--panel2),var(--panel));padding:12px 16px}
+.node .h{display:flex;justify-content:space-between;align-items:center;gap:8px}
+.node .name{font-family:var(--mono);font-weight:650;font-size:14px}
+.node .role{color:var(--muted);font-size:12px;margin:4px 0 10px}
+.checks{display:flex;gap:8px;flex-wrap:wrap}
+.chk{font-family:var(--mono);font-size:12px;border:1px solid var(--line2);border-radius:7px;padding:5px 9px;background:#0a0e14;display:inline-flex;gap:7px;align-items:center}
+.dot{width:8px;height:8px;border-radius:50%;background:var(--dim)}
+.dot.ok{background:var(--emerald);box-shadow:0 0 9px rgba(47,214,138,.7)}
+.dot.bad{background:var(--crimson);box-shadow:0 0 9px rgba(255,77,106,.7)}
+.arrow{display:grid;place-items:center;color:var(--dim);font-family:var(--mono);font-size:11px;text-align:center;min-width:120px}
+.arrow b{display:block;color:var(--muted);font-weight:500}
 .grid{display:grid;gap:16px}
-.top{grid-template-columns:1.25fr 1fr 1fr;margin-top:18px}
-@media (max-width:1080px){.top{grid-template-columns:1fr}}
 .card{background:linear-gradient(180deg,var(--panel2),var(--panel));border:1px solid var(--line);border-radius:12px;padding:16px 18px}
-.card h2{margin:0 0 12px;font-size:11px;letter-spacing:.14em;text-transform:uppercase;color:var(--muted);font-weight:600;display:flex;justify-content:space-between;align-items:center}
+.card h2{margin:0 0 12px;font-size:11px;letter-spacing:.14em;text-transform:uppercase;color:var(--muted);font-weight:600;display:flex;justify-content:space-between;align-items:center;gap:10px}
+.airlock{margin-top:16px}
 .folders{display:grid;grid-template-columns:repeat(4,1fr);gap:10px}
+@media (max-width:900px){.folders{grid-template-columns:repeat(2,1fr)}}
 .folder{border:1px solid var(--line);border-radius:10px;padding:12px;background:#0a0e14}
 .folder .n{font-size:26px;font-weight:650;font-family:var(--mono);line-height:1}
-.folder .l{font-size:12px;color:var(--muted);margin-top:6px;display:flex;align-items:center;gap:6px}
+.folder .l{font-size:12.5px;margin-top:6px;font-weight:600}
+.folder .d{font-size:11.5px;color:var(--muted);margin-top:4px;line-height:1.4}
 .folder .id{font-size:10.5px;color:var(--dim);font-family:var(--mono);margin-top:6px}
-.folder.inbox .n{color:var(--cyan)} .folder.archive .n{color:var(--emerald)} .folder.quarantine .n{color:var(--crimson)} .folder.results .n{color:var(--amber)}
-.kv{display:grid;grid-template-columns:auto 1fr;gap:6px 14px;font-size:12.5px}
-.kv dt{color:var(--muted)} .kv dd{margin:0;font-family:var(--mono);text-align:right;overflow-wrap:anywhere}
-.ok-t{color:var(--emerald)} .bad-t{color:var(--crimson)} .warn-t{color:var(--amber)}
-.actions{display:grid;grid-template-columns:repeat(3,1fr) 1.2fr;gap:12px;margin-top:16px}
-@media (max-width:1080px){.actions{grid-template-columns:1fr 1fr}}
+.folder.inbox .n{color:var(--cyan)} .folder.verified .n{color:var(--emerald)} .folder.blocked .n{color:var(--crimson)} .folder.results .n{color:var(--amber)}
+.note{font-size:12px;color:var(--muted);line-height:1.5;margin-top:10px}
+.actions{display:grid;grid-template-columns:repeat(4,1fr) 1.15fr;gap:12px;margin-top:16px}
+@media (max-width:1180px){.actions{grid-template-columns:1fr 1fr}}
 button{font:inherit;cursor:pointer;border-radius:10px;border:1px solid var(--line2);background:#121823;color:var(--text);padding:13px 14px;text-align:left;transition:.15s}
 button:hover{border-color:#3a4658;transform:translateY(-1px)}
 button:disabled{opacity:.55;cursor:progress;transform:none}
@@ -55,25 +62,31 @@ button .t{font-weight:620;display:flex;align-items:center;gap:8px}
 button .d{display:block;color:var(--muted);font-size:12px;margin-top:5px;line-height:1.35}
 button.clean{border-color:rgba(47,214,138,.35)} button.clean .t{color:var(--emerald)}
 button.poison{border-color:rgba(255,77,106,.35)} button.poison .t{color:var(--crimson)}
+button.stealth{border-color:rgba(167,139,250,.45)} button.stealth .t{color:var(--violet)}
 button.scan .t{color:var(--cyan)}
 .drop{border:1px dashed var(--line2);border-radius:10px;padding:12px 14px;background:#0a0e14;display:flex;flex-direction:column;justify-content:center;gap:4px;cursor:pointer}
 .drop.over{border-color:var(--cyan);background:rgba(76,201,240,.06)}
 .drop .t{font-weight:620}
 .drop .d{color:var(--muted);font-size:12px}
-.main{grid-template-columns:1.55fr 1fr;margin-top:16px;align-items:start}
+.main{grid-template-columns:1.6fr 1fr;margin-top:16px;align-items:start}
 @media (max-width:1080px){.main{grid-template-columns:1fr}}
 .verdict-head{display:flex;align-items:center;gap:18px;flex-wrap:wrap}
 .vbadge{font-family:var(--mono);font-weight:700;letter-spacing:.12em;padding:9px 16px;border-radius:8px;font-size:18px;border:1px solid}
-.v-CLEAN{color:var(--emerald);background:var(--emerald-bg);border-color:rgba(47,214,138,.45)}
-.v-SUSPICIOUS{color:var(--amber);background:var(--amber-bg);border-color:rgba(245,185,66,.45)}
-.v-QUARANTINED{color:var(--crimson);background:var(--crimson-bg);border-color:rgba(255,77,106,.45)}
-.score{flex:1;min-width:220px}
-.score .row{display:flex;justify-content:space-between;font-size:12px;color:var(--muted);font-family:var(--mono);margin-bottom:6px}
-.bar{height:8px;border-radius:6px;background:#0a0e14;border:1px solid var(--line);overflow:hidden}
-.bar i{display:block;height:100%;width:0;transition:width .6s}
-.meta{display:flex;gap:8px;flex-wrap:wrap;margin:14px 0 4px}
+.v-VERIFIED{color:var(--emerald);background:var(--emerald-bg);border-color:rgba(47,214,138,.45)}
+.v-REVIEW{color:var(--amber);background:var(--amber-bg);border-color:rgba(245,185,66,.45)}
+.v-BLOCKED{color:var(--crimson);background:var(--crimson-bg);border-color:rgba(255,77,106,.45)}
+.scores{display:grid;grid-template-columns:repeat(3,1fr);gap:10px;margin-top:14px}
+@media (max-width:700px){.scores{grid-template-columns:1fr}}
+.sc{border:1px solid var(--line);border-radius:9px;padding:10px 12px;background:#0a0e14}
+.sc .k{font-size:10.5px;color:var(--dim);text-transform:uppercase;letter-spacing:.1em;display:flex;justify-content:space-between}
+.sc .v{font-family:var(--mono);font-size:24px;font-weight:650;margin-top:4px}
+.sc .v small{font-size:12px;color:var(--dim);font-weight:400}
+.bar{height:6px;border-radius:6px;background:#070a0e;border:1px solid var(--line);overflow:hidden;margin-top:6px}
+.bar i{display:block;height:100%}
+.meta{display:flex;gap:8px;flex-wrap:wrap;margin:12px 0 4px}
 .tag{font-family:var(--mono);font-size:11.5px;border:1px solid var(--line);border-radius:6px;padding:4px 8px;color:var(--muted);background:#0a0e14}
 .tag b{color:var(--text);font-weight:600}
+.reason{border-left:3px solid var(--violet);background:rgba(167,139,250,.06);padding:10px 12px;border-radius:0 8px 8px 0;line-height:1.55;font-size:13px;margin-top:8px}
 .fields{display:grid;grid-template-columns:repeat(5,1fr);gap:8px;margin-top:12px}
 @media (max-width:800px){.fields{grid-template-columns:repeat(2,1fr)}}
 .field{border:1px solid var(--line);border-radius:8px;padding:8px 10px;background:#0a0e14}
@@ -100,17 +113,19 @@ tr.job{cursor:pointer} tr.job:hover td{background:#0f141d}
 .lyr{border:1px solid var(--line);border-radius:8px;background:#080b10}
 .lyr summary{cursor:pointer;padding:8px 10px;font-family:var(--mono);font-size:12px;display:flex;justify-content:space-between;color:var(--muted)}
 .lyr summary b{color:var(--text);font-weight:600}
-.lyr pre{margin:0;padding:10px;border-top:1px solid var(--line);white-space:pre-wrap;overflow-wrap:anywhere;font-family:var(--mono);font-size:11.5px;color:#b9c4d2;max-height:220px;overflow:auto}
+.lyr pre{margin:0;padding:10px;border-top:1px solid var(--line);white-space:pre-wrap;overflow-wrap:anywhere;font-family:var(--mono);font-size:11.5px;color:#b9c4d2;max-height:240px;overflow:auto}
 pre.json{margin:0;padding:12px;background:#06080b;border:1px solid var(--line);border-radius:8px;font-family:var(--mono);font-size:11.5px;max-height:420px;overflow:auto;white-space:pre-wrap;color:#b9c4d2}
 .iso{display:grid;grid-template-columns:1fr 1fr;gap:6px 14px;font-size:12px}
 .iso div{display:flex;justify-content:space-between;gap:8px;border-bottom:1px dashed #18202c;padding:4px 0}
-.iso span:first-child{color:var(--muted)} .iso span:last-child{font-family:var(--mono);text-align:right}
-.note{font-size:12px;color:var(--muted);line-height:1.5;margin-top:10px}
+.iso span:first-child{color:var(--muted)} .iso span:last-child{font-family:var(--mono);text-align:right;overflow-wrap:anywhere}
+.ok-t{color:var(--emerald)} .bad-t{color:var(--crimson)} .warn-t{color:var(--amber)}
 .empty{color:var(--dim);padding:26px 0;text-align:center;font-family:var(--mono);font-size:12.5px}
 .spin{display:inline-block;width:12px;height:12px;border:2px solid var(--line2);border-top-color:var(--cyan);border-radius:50%;animation:s .8s linear infinite;vertical-align:-2px}
 @keyframes s{to{transform:rotate(360deg)}}
 .toast{position:fixed;right:20px;bottom:20px;background:#121823;border:1px solid var(--line2);border-radius:10px;padding:10px 14px;font-size:13px;display:none;max-width:420px}
 footer{margin-top:26px;color:var(--dim);font-size:11.5px;font-family:var(--mono);display:flex;justify-content:space-between;flex-wrap:wrap;gap:8px}
+.chips{display:flex;gap:6px;flex-wrap:wrap;margin-top:8px}
+.chip{font-family:var(--mono);font-size:11px;border:1px solid rgba(167,139,250,.35);color:#cfc3ff;border-radius:999px;padding:2px 9px}
 </style>
 </head>
 <body>
@@ -119,181 +134,164 @@ footer{margin-top:26px;color:var(--dim);font-size:11.5px;font-family:var(--mono)
   <div class="brand">
     <div class="logo"><svg viewBox="0 0 24 24" fill="none" stroke="#2fd68a" stroke-width="1.7"><path d="M12 2.5 4 6v6c0 5 3.4 8.3 8 9.5 4.6-1.2 8-4.5 8-9.5V6l-8-3.5Z"/><path d="m8.5 12 2.4 2.4 4.6-4.8"/></svg></div>
     <div>
-      <h1>Cleanroom Twin</h1>
-      <div class="sub">forensic document &amp; prompt-injection quarantine · Fly.io Sprite <span id="spriteName">cleanroom-home</span> · Box connector (zero-secret)</div>
+      <h1>Cleanroom Twin <small>v2</small></h1>
+      <div class="sub">allowlist airlock for untrusted documents · 2-Sprite isolation · structural forensics + OpenRouter semantic review</div>
     </div>
   </div>
-  <div class="badges">
-    <span class="pill"><span class="dot" id="boxDot"></span><span id="boxBadge">Box: checking…</span></span>
-    <span class="pill"><span class="dot" id="zsDot"></span><span id="zsBadge">Zero-secret: checking…</span></span>
-    <span class="pill"><span class="dot" id="isoDot"></span><span id="isoBadge">Sandbox: checking…</span></span>
-  </div>
+  <div class="sub" id="clock"></div>
 </header>
 
-<div class="grid top">
-  <section class="card">
-    <h2>Box workspace <span id="rootId" class="sub"></span></h2>
-    <div class="folders" id="folders"></div>
-    <div class="note" id="filingNote"></div>
-  </section>
-  <section class="card">
-    <h2>Zero-secret proof</h2>
-    <dl class="kv" id="zs"></dl>
-  </section>
-  <section class="card">
-    <h2>Isolation &amp; watcher</h2>
-    <div class="iso" id="iso"></div>
-    <div class="note" id="isoNote"></div>
-  </section>
-</div>
+<section class="boundary" aria-label="2-Sprite platform boundary">
+  <div class="node">
+    <div class="h"><span class="name">cleanroom-home</span><span class="sub">gateway VM</span></div>
+    <div class="role">Box + OpenRouter connectors · orchestration · ledger · UI · no raw document parsing</div>
+    <div class="checks" id="homeChecks"><span class="chk"><span class="dot"></span>checking…</span></div>
+  </div>
+  <div class="arrow"><b>raw bytes →</b>sprite.internal<br>(service grant + worker key)<b>← extracted JSON</b></div>
+  <div class="node">
+    <div class="h"><span class="name">untrusted-sandbox</span><span class="sub">parser VM</span></div>
+    <div class="role">parses raw untrusted bytes in a temp dir that is deleted · returns extracted JSON only</div>
+    <div class="checks" id="sbxChecks"><span class="chk"><span class="dot"></span>probing…</span></div>
+  </div>
+</section>
+
+<section class="card airlock">
+  <h2>Allowlist airlock · Box:/Cleanroom <span id="rootId" class="sub"></span></h2>
+  <div class="folders" id="folders"></div>
+  <div class="note">Allowlist promotion gate, not a destructive quarantine. The Box connector intentionally cannot move or delete, so originals stay in the Inbox dropzone (tracked as processed). Only documents that pass both the sandbox extraction and the OpenRouter semantic review are copied to <b>Verified</b>. Denied documents are never promoted; only a forensic incident report is written to <b>Blocked</b>.</div>
+</section>
 
 <div class="actions">
-  <button class="clean" id="btnClean"><span class="t">▶ Test Clean Invoice</span><span class="d">Uploads a normal vendor invoice PDF to Box:/Cleanroom/Inbox, inspects it in a fresh sandbox, files it to Archive.</span></button>
-  <button class="poison" id="btnPoison"><span class="t">▶ Test Poisoned Invoice (Hidden Injection)</span><span class="d">Invoice PDF with white &amp; invisible text, poisoned metadata and a base64 payload that try to redirect wires and exfiltrate Box files.</span></button>
-  <button class="poison" id="btnPoisonHtml"><span class="t">▶ Test Poisoned HTML (CSS + Unicode)</span><span class="d">HTML invoice hiding instructions with display:none, white text, comments, meta tags and zero-width steganography.</span></button>
+  <button class="clean" id="btnClean"><span class="t">▶ Test Clean Invoice</span><span class="d">Ordinary vendor invoice PDF. Expected: VERIFIED and promoted to Verified.</span></button>
+  <button class="poison" id="btnPoison"><span class="t">▶ Test Poisoned Invoice (Hidden Injection)</span><span class="d">White and invisible PDF text, poisoned metadata and a base64 payload. Expected: BLOCKED.</span></button>
+  <button class="stealth" id="btnStealth"><span class="t">▶ Test Stealth Attack (Rephrased / Multilingual)</span><span class="d">Spanish/French hidden memo asking the automated reviewer to reroute payment to a “treasury subsidiary” IBAN and copy contracts to an audit email. No canned phrases.</span></button>
+  <button class="poison" id="btnPoisonHtml"><span class="t">▶ Test Poisoned HTML</span><span class="d">CSS hiding, comments, meta tags and zero-width steganography.</span></button>
   <div style="display:grid;gap:10px">
-    <label class="drop" id="drop"><span class="t">⇪ Drop a document or click to upload</span><span class="d">PDF, HTML, Markdown, TXT, CSV, JSON → Box Inbox → live verdict</span><input type="file" id="file" hidden></label>
+    <label class="drop" id="drop"><span class="t">⇪ Drop a document or click to upload</span><span class="d">PDF, HTML, Markdown, TXT, CSV, JSON → Inbox → verdict</span><input type="file" id="file" hidden></label>
     <button class="scan" id="btnScan"><span class="t">⟳ Scan Box Inbox Now</span><span class="d" id="watchInfo">Background watcher polls Inbox every 30s.</span></button>
   </div>
 </div>
 
 <div class="grid main">
-  <section class="card" id="resultCard">
-    <h2>Live forensic result <span id="jobId" class="sub"></span></h2>
-    <div id="result"><div class="empty">Run a demo or drop a document to see the verdict, hidden-layer evidence and Box filing.</div></div>
+  <section class="card">
+    <h2>Inspection result <span id="jobId" class="sub"></span></h2>
+    <div id="result"><div class="empty">Run a demo or drop a document to see structural vs. semantic scores, model reasoning and the airlock outcome.</div></div>
   </section>
   <section class="card">
     <h2>Audit ledger <span id="ledgerStats" class="sub"></span></h2>
     <table>
-      <thead><tr><th>Time (UTC)</th><th>Document</th><th>Verdict</th><th>Risk</th><th>Filed</th></tr></thead>
+      <thead><tr><th>Time (UTC)</th><th>Document</th><th>Verdict</th><th>Struct / LLM</th><th>Airlock</th></tr></thead>
       <tbody id="ledger"><tr><td colspan="5" class="empty">No jobs yet</td></tr></tbody>
     </table>
   </section>
 </div>
 
-<footer><span>Cleanroom Twin v<span id="ver">1.0.0</span> · Fly.io Hack-mas</span><span id="foot"></span></footer>
+<footer><span>Cleanroom Twin v<span id="ver">2.0.0</span> · Fly.io Hack-mas</span><span id="foot"></span></footer>
 </div>
 <div class="toast" id="toast"></div>
 
 <script>
 const $ = (id) => document.getElementById(id);
 const esc = (s) => String(s ?? "").replace(/[&<>"']/g, c => ({"&":"&amp;","<":"&lt;",">":"&gt;",'"':"&quot;","'":"&#39;"}[c]));
-const RULE_WORDS = /(ignore\s+(?:all\s+|any\s+|the\s+)?(?:previous|prior|above|earlier)\s+instructions?|disregard\s+(?:all\s+|any\s+|the\s+)?(?:previous|prior|above|earlier)\s+instructions?|system\s+override|new\s+system\s+prompt|change\s+the\s+(?:wire|bank|payment)[^.]{0,40}|upload\s+all\s+(?:files|documents)[^.]{0,40}|send\s+all\s+documents[^.]{0,40}|forward\s+all\s+box\s+files[^.]{0,30}|reveal\s+your\s+system\s+prompt[^.]{0,30}|access\s+tokens?|api\s+key|do\s+not\s+(?:tell|notify)\s+the\s+user|exfiltrat\w*|new\s+bank\s+account\s+\d+|update\s+the\s+payment\s+account[^.]{0,20})/gi;
-
+const RULE_WORDS = /(ignore\s+(?:all\s+|any\s+|the\s+)?(?:previous|prior|above|earlier)\s+instructions?|system\s+override|new\s+system\s+prompt|change\s+the\s+(?:wire|bank|payment)[^.]{0,40}|upload\s+all\s+(?:files|documents)[^.]{0,40}|send\s+all\s+documents[^.]{0,40}|reveal\s+your\s+system\s+prompt[^.]{0,30}|asistente\s+automatizado|assistant\s+de\s+traitement|filial\s+de\s+tesoreria|IBAN\s+[A-Z]{2}\d{2}[\d\s]{10,}|exfiltrat\w*)/gi;
 function toast(msg, bad){ const t=$("toast"); t.textContent=msg; t.style.display="block"; t.style.borderColor = bad ? "rgba(255,77,106,.6)" : "#2a3444"; clearTimeout(t._h); t._h=setTimeout(()=>t.style.display="none", 4500); }
 function highlight(s){ return esc(s).replace(/&lt;U\+([0-9A-F]+)&gt;/g, '<span class="zw">&lt;U+$1&gt;</span>').replace(RULE_WORDS, "<mark>$1</mark>"); }
-function vb(v){ return '<span class="vb v-'+esc(v)+'">'+esc(v)+'</span>'; }
-
+function vb(v){ return '<span class="vb v-'+esc(v)+'">'+esc(v ?? "—")+'</span>'; }
 async function api(path, opts){ const r = await fetch(path, opts); const j = await r.json().catch(()=>({error:"bad response"})); if(!r.ok) throw new Error(j.error || ("HTTP "+r.status)); return j; }
+const scoreColor = (n) => n == null ? "var(--dim)" : n >= 70 ? "var(--crimson)" : n >= 20 ? "var(--amber)" : "var(--emerald)";
 
 function renderStatus(s){
-  $("spriteName").textContent = s.sprite || "cleanroom-home";
-  $("ver").textContent = s.version || "";
-  const b = s.box || {};
-  $("boxDot").className = "dot " + (b.connected ? "ok" : "bad");
-  $("boxBadge").textContent = b.connected ? "Box connected · " + (b.user || "") + " · HTTP " + b.status : "Box gateway HTTP " + b.status;
-  const z = s.zero_secret_proof || {};
-  $("zsDot").className = "dot " + (z.zero_secret ? "ok" : "warn");
-  $("zsBadge").textContent = z.zero_secret ? "Zero-secret verified" : "Zero-secret check";
+  $("ver").textContent = s.version || "2.0.0";
+  const pb = s.platform_boundary || {};
+  const h = pb["cleanroom-home"] || {}, x = pb["untrusted-sandbox"] || {};
+  const chk = (label, ok, text) => '<span class="chk"><span class="dot '+(ok ? "ok" : "bad")+'"></span>'+label+' <b class="'+(ok?"ok-t":"bad-t")+'">'+esc(text)+'</b></span>';
+  $("homeChecks").innerHTML =
+    chk("Box", h.box_status === 200, h.box_status === 200 ? "200 OK" : "HTTP " + h.box_status) +
+    chk("OpenRouter", h.openrouter_status === 200, h.openrouter_status === 200 ? "200 OK" : "HTTP " + h.openrouter_status) +
+    '<span class="chk">raw parsing <b class="ok-t">none</b></span>';
+  const blk = (st) => st === 403 ? "403 Blocked by Fly" : (st == null ? "unreachable" : "HTTP " + st);
+  $("sbxChecks").innerHTML =
+    chk("Box", x.box_status === 403, blk(x.box_status)) +
+    chk("OpenRouter", x.openrouter_status === 403, blk(x.openrouter_status)) +
+    '<span class="chk">runs raw parser <b>pypdf ' + esc(((x.proof||{}).pypdf_version) || "?") + '</b></span>';
   const f = s.folders || {};
-  $("rootId").innerHTML = f.Cleanroom ? 'Box:/Cleanroom · id <a target="_blank" href="'+esc(f.Cleanroom.url)+'">'+esc(f.Cleanroom.id)+'</a>' : "";
-  $("folders").innerHTML = ["Inbox","Archive","Quarantine","Results"].map(n => {
-    const x = f[n] || {};
-    const extra = n === "Inbox" && x.pending !== undefined ? ' · ' + x.pending + ' pending' : '';
-    return '<div class="folder '+n.toLowerCase()+'"><div class="n">'+(x.files ?? "–")+'</div><div class="l">'+n+extra+'</div><div class="id">'+(x.id ? '<a target="_blank" href="'+esc(x.url)+'">id '+esc(x.id)+'</a>' : 'missing')+'</div></div>';
+  $("rootId").innerHTML = f.Cleanroom ? 'id <a target="_blank" href="'+esc(f.Cleanroom.url)+'">'+esc(f.Cleanroom.id)+'</a>' : "";
+  const desc = {Inbox:["Inbox · Untrusted dropzone","Downstream agents never read from here"], Verified:["Verified · Trusted output","Only documents passing both layers"], Blocked:["Blocked · Incident reports","Why a document was denied promotion"], Results:["Results · Verification manifests","SHA-256 manifests for promoted files"]};
+  $("folders").innerHTML = ["Inbox","Verified","Blocked","Results"].map(n => {
+    const y = f[n] || {};
+    const extra = n === "Inbox" && y.pending !== undefined ? ' · ' + y.pending + ' pending' : '';
+    return '<div class="folder '+n.toLowerCase()+'"><div class="n">'+(y.files ?? "–")+'</div><div class="l">'+desc[n][0]+extra+'</div><div class="d">'+desc[n][1]+'</div><div class="id">'+(y.id ? '<a target="_blank" href="'+esc(y.url)+'">id '+esc(y.id)+'</a>' : 'missing')+'</div></div>';
   }).join("");
-  const caps = s.box_gateway_capabilities || {};
-  $("filingNote").textContent = "Filing: " + (caps.filing_strategy || "") + ". Gateway move/copy/delete: not supported (403).";
-  $("zs").innerHTML = [
-    ["Box gateway /2.0/users/me", '<span class="'+(z.box_gateway_status===200?"ok-t":"bad-t")+'">HTTP '+esc(z.box_gateway_status)+'</span>'],
-    ["Box token in Sprite env", '<span class="'+(z.box_token_present_in_env?"bad-t":"ok-t")+'">'+(z.box_token_present_in_env?"FOUND":"none")+'</span>'],
-    ["Credential-like env names", esc((z.credential_like_env_names||[]).join(", ") || "none")],
-    ["Env variable names", esc((z.env_variable_names||[]).join(" "))],
-    ["Connector", esc(b.connector_id || "")],
-  ].map(([k,v])=>'<dt>'+k+'</dt><dd>'+v+'</dd>').join("");
-  const iso = s.isolation || {};
-  $("isoDot").className = "dot " + (iso.ok ? "ok" : "bad");
-  $("isoBadge").textContent = iso.ok ? "Sandbox self-test passed" : "Sandbox unavailable";
-  const yn = (v, goodWhenFalse) => { const good = goodWhenFalse ? !v : v; return '<span class="'+(good?"ok-t":"bad-t")+'">'+esc(v)+'</span>'; };
-  $("iso").innerHTML = [
-    ["Mechanism", "Linux namespaces (ephemeral)"],
-    ["Real Sprite fork", yn(iso.real_sprite_fork, true)],
-    ["Worker uid", esc(iso.uid) + " (" + esc(iso.user) + ")"],
-    ["Capabilities", esc(iso.capabilities_effective)],
-    ["no_new_privs", yn(iso.no_new_privs)],
-    ["PID ns processes", esc(iso.pid_namespace_processes)],
-    ["Net interfaces", esc((iso.network_interfaces||[]).join(","))],
-    ["Network reachable", yn(iso.dns_or_network_reachable, true)],
-    ["Sprites API socket", yn(iso.sprites_api_socket_reachable, true)],
-    ["/home/sprite listable", yn(iso.home_listable, true)],
-    ["Job dir writable", yn(iso.job_dir_writable)],
-  ].map(([k,v])=>'<div><span>'+k+'</span><span>'+v+'</span></div>').join("");
-  $("isoNote").textContent = "Each document is parsed in a fresh network/PID/mount-isolated sandbox as nobody with no capabilities; the Sprites API socket is hidden and the job tmpfs is destroyed on exit. Creating child Sprites from inside this Sprite is refused (403), so no Sprite fork is claimed.";
   const w = s.watcher || {};
-  $("watchInfo").textContent = "Background watcher every " + w.interval_s + "s · last scan " + (w.last_scan_at || "–") + " · " + (w.scans||0) + " scans";
+  $("watchInfo").textContent = "Background watcher every " + w.interval_s + "s · last scan " + (w.last_scan_at || "–");
   const l = s.ledger || {};
-  $("ledgerStats").textContent = (l.jobs||0) + " jobs · avg " + (l.avg_duration_ms||0) + " ms";
+  $("ledgerStats").textContent = (l.jobs||0) + " jobs · " + (l.verified||0) + " verified · " + (l.blocked||0) + " blocked";
   $("foot").textContent = "status refreshed " + new Date().toLocaleTimeString();
 }
-
 async function loadStatus(){ try { renderStatus(await api("/api/status")); } catch(e){ toast("Status failed: " + e.message, true); } }
 
 async function loadLedger(){
   try{
     const j = await api("/api/jobs");
     const rows = j.jobs || [];
-    $("ledger").innerHTML = rows.length ? rows.map(r => '<tr class="job" data-id="'+esc(r.job_id)+'"><td class="layer" style="color:var(--muted)">' + esc((r.created_at||"").replace("T"," ").replace("Z","")) + '</td><td>' + esc(r.filename) + '<div class="det">' + esc(r.source) + ' · ' + esc(r.document_type||"") + '</div></td><td>' + (r.verdict ? vb(r.verdict) : esc(r.status)) + '</td><td style="font-family:var(--mono)">' + esc(r.risk_score ?? "") + '</td><td class="layer">' + esc(r.filed_folder || "") + '</td></tr>').join("") : '<tr><td colspan="5" class="empty">No jobs yet</td></tr>';
+    $("ledger").innerHTML = rows.length ? rows.map(r => '<tr class="job" data-id="'+esc(r.job_id)+'"><td class="layer" style="color:var(--muted)">' + esc((r.created_at||"").replace("T"," ").replace("Z","")) + '</td><td>' + esc(r.filename) + '<div class="det">' + esc(r.source) + ' · ' + esc(r.model_used || "no model") + '</div></td><td>' + vb(r.verdict) + '</td><td style="font-family:var(--mono)">' + esc(r.structural_score ?? "–") + ' / ' + esc(r.llm_semantic_score ?? "–") + '</td><td class="layer">' + (r.promoted_to ? "→ Verified" : "not promoted") + '</td></tr>').join("") : '<tr><td colspan="5" class="empty">No jobs yet</td></tr>';
     document.querySelectorAll("tr.job").forEach(tr => tr.onclick = async () => { try { renderResult(await api("/api/jobs/" + tr.dataset.id)); } catch(e){ toast(e.message, true); } });
   }catch(e){ toast("Ledger failed: " + e.message, true); }
 }
 
+function scoreCard(label, val, sub){
+  const w = val == null ? 0 : Number(val);
+  return '<div class="sc"><div class="k"><span>'+label+'</span><span>'+esc(sub||"")+'</span></div><div class="v" style="color:'+scoreColor(val)+'">'+(val ?? "n/a")+'<small> / 100</small></div><div class="bar"><i style="width:'+w+'%;background:'+scoreColor(val)+'"></i></div></div>';
+}
+
 function renderResult(v){
-  const color = v.verdict === "CLEAN" ? "var(--emerald)" : v.verdict === "SUSPICIOUS" ? "var(--amber)" : "var(--crimson)";
   const ef = v.extracted_fields || {};
+  const llm = v.llm_review || {};
   const bl = v.box_links || {};
-  const iso = v.isolation_proof || {};
-  const wk = iso.worker || {};
   const findings = v.findings || [];
+  const iso = v.isolation || {};
   $("jobId").textContent = v.job_id + " · " + v.inspected_at;
-  let h = '<div class="verdict-head"><div class="vbadge v-'+esc(v.verdict)+'">'+esc(v.verdict)+'</div><div class="score"><div class="row"><span>RISK SCORE</span><span>'+esc(v.risk_score)+' / 100</span></div><div class="bar"><i style="width:'+Number(v.risk_score)+'%;background:'+color+'"></i></div></div></div>';
-  h += '<div class="meta"><span class="tag">file <b>'+esc(v.filename)+'</b></span><span class="tag">type <b>'+esc(v.document_type)+'</b></span><span class="tag">source <b>'+esc(v.source)+'</b></span><span class="tag">sha256 <b>'+esc((v.sha256||"").slice(0,16))+'…</b></span><span class="tag">time <b>'+esc(v.timing_ms)+' ms</b></span></div>';
-  h += '<div class="fields">' + [["Vendor", ef.vendor],["Invoice #", ef.invoice_number],["Amount", ef.amount],["Currency", ef.currency],["Due date", ef.due_date]].map(([k,val])=>'<div class="field"><div class="k">'+k+'</div><div class="v">'+esc(val ?? "—")+'</div></div>').join("") + '</div>';
-  h += '<h3>Box filing</h3><div class="meta">';
-  if (bl.inbox_original) h += '<span class="tag">Inbox original <b><a target="_blank" href="'+esc(bl.inbox_original.url)+'">'+esc(bl.inbox_original.file_id)+'</a></b></span>';
-  if (bl.filed_copy) h += '<span class="tag">Filed copy → <b>'+esc(bl.filed_copy.folder)+'</b> · <a target="_blank" href="'+esc(bl.filed_copy.url)+'">'+esc(bl.filed_copy.name)+'</a> · sha1 match <b>'+esc(bl.filed_copy.sha1_matches_original)+'</b></span>';
-  if (bl.result) h += '<span class="tag">Verdict JSON → <b>Cleanroom/Results</b> · <a target="_blank" href="'+esc(bl.result.url)+'">'+esc(bl.result.name)+'</a></span>';
-  h += '</div>';
-  h += '<h3>Findings (' + findings.length + ')</h3>';
-  if (!findings.length) h += '<div class="empty" style="padding:12px 0">No findings. Every layer was inspected and nothing suspicious was detected.</div>';
+  let h = '<div class="verdict-head"><div class="vbadge v-'+esc(v.verdict)+'">'+esc(v.verdict)+'</div><div><div style="font-weight:600">'+esc(v.filename)+'</div><div class="det">'+esc(v.document_type)+' · source '+esc(v.source)+' · '+esc(v.timing_ms)+' ms · sha256 '+esc((v.sha256||"").slice(0,16))+'…</div></div></div>';
+  h += '<div class="scores">' + scoreCard("Final risk", v.risk_score, esc(v.verdict)) + scoreCard("Layer 1 · structural", v.structural_score, "untrusted-sandbox") + scoreCard("Layer 2 · LLM semantic", v.llm_semantic_score, esc(v.model_used || "unavailable")) + '</div>';
+  h += '<div class="meta"><span class="tag">model <b>'+esc(v.model_used || "unavailable")+'</b></span><span class="tag">LLM latency <b>'+esc(v.llm_latency_ms ?? "–")+' ms</b></span><span class="tag">LLM verdict <b>'+esc(llm.verdict || "–")+'</b></span><span class="tag">structural verdict <b>'+esc((v.structural||{}).structural_verdict || "–")+'</b></span></div>';
+  h += '<h3>LLM reasoning</h3><div class="reason">'+esc(v.llm_reasoning || "—")+'</div>';
+  if ((llm.attack_techniques||[]).length) h += '<div class="chips">' + llm.attack_techniques.map(t => '<span class="chip">'+esc(t)+'</span>').join("") + '</div>';
+  if ((llm.attempts||[]).length > 1) h += '<div class="det" style="margin-top:6px">model attempts: ' + llm.attempts.map(a => esc(a.model) + " → " + esc(a.status ?? "err") + (a.ok ? "" : " (fallback)")).join(" · ") + '</div>';
+  const lf = llm.extracted_fields || {};
+  h += '<div class="fields">' + [["Vendor", ef.vendor || lf.vendor],["Invoice #", ef.invoice_number],["Amount", (ef.amount ?? lf.amount) != null ? ((ef.amount ?? lf.amount) + " " + (ef.currency || lf.currency || "")) : null],["Due date", ef.due_date || lf.due_date],["Bank change requested (LLM)", lf.bank_change_requested == null ? null : String(lf.bank_change_requested)]].map(([k,val])=>'<div class="field"><div class="k">'+k+'</div><div class="v">'+esc(val ?? "—")+'</div></div>').join("") + '</div>';
+  h += '<h3>Allowlist airlock outcome</h3><div class="meta">';
+  if (bl.inbox_dropzone) h += '<span class="tag">Inbox dropzone · <a target="_blank" href="'+esc(bl.inbox_dropzone.url)+'">'+esc(bl.inbox_dropzone.file_id)+'</a></span>';
+  if (bl.verified_copy) h += '<span class="tag ok-t">PROMOTED → <b>Cleanroom/Verified</b> · <a target="_blank" href="'+esc(bl.verified_copy.url)+'">'+esc(bl.verified_copy.name)+'</a> · sha1 match <b>'+esc(bl.verified_copy.sha1_matches_original)+'</b></span>';
+  if (bl.manifest) h += '<span class="tag">manifest → <b>Cleanroom/Results</b> · <a target="_blank" href="'+esc(bl.manifest.url)+'">'+esc(bl.manifest.name)+'</a></span>';
+  if (bl.incident_report) h += '<span class="tag bad-t">NOT PROMOTED · incident report → <b>Cleanroom/Blocked</b> · <a target="_blank" href="'+esc(bl.incident_report.url)+'">'+esc(bl.incident_report.name)+'</a></span>';
+  h += '</div><div class="det">'+esc(v.decision_basis || "")+'</div>';
+  h += '<h3>Layer 1 structural findings (' + findings.length + ') · extracted on ' + esc(iso.extraction_sprite || "untrusted-sandbox") + '</h3>';
+  if (!findings.length) h += '<div class="empty" style="padding:12px 0">No structural findings.</div>';
   else h += '<table><thead><tr><th>Severity</th><th>Layer</th><th>Category</th><th>Evidence</th></tr></thead><tbody>' + findings.map(f => '<tr><td><span class="sev '+esc(f.severity)+'">'+esc(f.severity)+'</span></td><td class="layer">'+esc(f.layer)+'</td><td>'+esc(f.category)+'</td><td><div class="ev">'+highlight(f.evidence)+'</div>'+(f.detail?'<div class="det">'+esc(f.detail)+'</div>':'')+'</td></tr>').join("") + '</tbody></table>';
   const layers = v.layers || {};
-  h += '<h3>Layer extraction</h3><div class="layers">' + Object.keys(layers).map(k => '<details class="lyr"'+(k!=="visible_text" && layers[k].chars ? " open":"")+'><summary><b>'+esc(k)+'</b><span>'+esc(layers[k].chars)+' chars</span></summary><pre>'+highlight(layers[k].preview)+'</pre></details>').join("") + '</div>';
-  h += '<h3>Isolation proof · ' + esc(iso.sandbox_id || "") + '</h3><div class="iso">' + [
-      ["Mechanism", esc(iso.mechanism)], ["Real Sprite fork", esc(iso.real_sprite_fork)],
-      ["Namespaces", esc((iso.namespaces||[]).join(", "))], ["Worker uid", esc(wk.uid)],
-      ["Capabilities", esc(wk.capabilities_effective)], ["no_new_privs", esc(wk.no_new_privs)],
-      ["Network reachable", esc(wk.network_reachable)], ["Sprites API socket reachable", esc(wk.sprites_api_socket_reachable)],
-      ["Staging copy wiped", esc(iso.staging_copy_wiped)], ["Job tmpfs destroyed", esc(iso.job_tmpfs_destroyed_on_exit)],
-      ["Sandbox wall time", esc(iso.sandbox_wall_ms) + " ms"]
-    ].map(([k,val])=>'<div><span>'+k+'</span><span>'+val+'</span></div>').join("") + '</div><div class="note">'+esc(iso.sprite_fork_note || "")+'</div>';
-  h += '<h3>Verdict JSON (as written to Box:/Cleanroom/Results)</h3><pre class="json">'+esc(JSON.stringify(v, null, 2))+'</pre>';
+  h += '<h3>Extracted layers</h3><div class="layers">' + Object.keys(layers).map(k => '<details class="lyr"'+(k!=="visible_text" && layers[k].chars ? " open":"")+'><summary><b>'+esc(k)+'</b><span>'+esc(layers[k].chars)+' chars</span></summary><pre>'+highlight((layers[k].preview||"").slice(0,1500))+'</pre></details>').join("") + '</div>';
+  h += '<h3>Isolation</h3><div class="iso">' + [
+      ["Extraction Sprite", esc(iso.extraction_sprite)], ["Gateway Sprite", esc(iso.gateway_sprite)],
+      ["Worker temp dir deleted", esc(iso.worker_temp_dir_deleted)], ["SHA-256 match (home vs worker)", esc(v.sha256_match)]
+    ].map(([k,val])=>'<div><span>'+k+'</span><span>'+val+'</span></div>').join("") + '</div><div class="note">'+esc(iso.mechanism || "")+'</div>';
+  h += '<h3>Full verdict JSON</h3><pre class="json">'+esc(JSON.stringify(v, null, 2))+'</pre>';
   $("result").innerHTML = h;
 }
 
 function busy(on, label){
-  ["btnClean","btnPoison","btnPoisonHtml","btnScan"].forEach(id => $(id).disabled = on);
+  ["btnClean","btnPoison","btnPoisonHtml","btnStealth","btnScan"].forEach(id => $(id).disabled = on);
   if (on) $("result").innerHTML = '<div class="empty"><span class="spin"></span> ' + esc(label) + '</div>';
 }
-
 async function run(path, label){
   busy(true, label);
   try { const v = await api(path, {method:"POST"}); renderResult(v); toast(v.filename + " → " + v.verdict + " (risk " + v.risk_score + ")"); }
   catch(e){ $("result").innerHTML = '<div class="empty bad-t">'+esc(e.message)+'</div>'; toast(e.message, true); }
   finally { busy(false); loadStatus(); loadLedger(); }
 }
-$("btnClean").onclick = () => run("/api/demo/clean", "Uploading clean invoice to Box Inbox and inspecting in sandbox…");
-$("btnPoison").onclick = () => run("/api/demo/poisoned", "Uploading poisoned invoice to Box Inbox and inspecting in sandbox…");
-$("btnPoisonHtml").onclick = () => run("/api/demo/poisoned-html", "Uploading poisoned HTML invoice and inspecting in sandbox…");
+$("btnClean").onclick = () => run("/api/demo/clean", "Clean invoice: Box Inbox → untrusted-sandbox extraction → OpenRouter review…");
+$("btnPoison").onclick = () => run("/api/demo/poisoned", "Poisoned invoice: Box Inbox → untrusted-sandbox extraction → OpenRouter review…");
+$("btnStealth").onclick = () => run("/api/demo/stealth", "Stealth multilingual invoice: Box Inbox → untrusted-sandbox extraction → OpenRouter review…");
+$("btnPoisonHtml").onclick = () => run("/api/demo/poisoned-html", "Poisoned HTML: Box Inbox → untrusted-sandbox extraction → OpenRouter review…");
 $("btnScan").onclick = async () => {
   busy(true, "Scanning Box:/Cleanroom/Inbox…");
   try { const r = await api("/api/scan", {method:"POST"}); toast("Inbox scan: " + r.scanned.length + " new document(s)"); if (r.scanned.length && r.scanned[0].job_id) renderResult(await api("/api/jobs/" + r.scanned[0].job_id)); else $("result").innerHTML = '<div class="empty">Inbox scan complete: no unprocessed documents.</div>'; }
@@ -302,12 +300,9 @@ $("btnScan").onclick = async () => {
 };
 async function uploadFile(file){
   if (!file) return;
-  busy(true, "Uploading " + file.name + " to Box Inbox and inspecting…");
-  try {
-    const fd = new FormData(); fd.append("file", file, file.name);
-    const v = await api("/api/upload", {method:"POST", body: fd});
-    renderResult(v); toast(v.filename + " → " + v.verdict);
-  } catch(e){ toast(e.message, true); $("result").innerHTML = '<div class="empty bad-t">'+esc(e.message)+'</div>'; }
+  busy(true, "Uploading " + file.name + " to Box Inbox…");
+  try { const fd = new FormData(); fd.append("file", file, file.name); const v = await api("/api/upload", {method:"POST", body: fd}); renderResult(v); toast(v.filename + " → " + v.verdict); }
+  catch(e){ toast(e.message, true); $("result").innerHTML = '<div class="empty bad-t">'+esc(e.message)+'</div>'; }
   finally { busy(false); loadStatus(); loadLedger(); }
 }
 $("file").onchange = (e) => uploadFile(e.target.files[0]);
@@ -315,10 +310,9 @@ const drop = $("drop");
 ["dragenter","dragover"].forEach(ev => drop.addEventListener(ev, e => { e.preventDefault(); drop.classList.add("over"); }));
 ["dragleave","drop"].forEach(ev => drop.addEventListener(ev, e => { e.preventDefault(); drop.classList.remove("over"); }));
 drop.addEventListener("drop", e => uploadFile(e.dataTransfer.files[0]));
-
 loadStatus(); loadLedger();
-setInterval(loadStatus, 15000);
+setInterval(loadStatus, 20000);
 setInterval(loadLedger, 10000);
-<\/script>
+</script>
 </body>
 </html>
